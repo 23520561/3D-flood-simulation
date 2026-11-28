@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#091017" />
+  <meta name="description" content="FloodLab — 3D urban flood digital twin simulation with PostGIS hydrodynamic connectivity." />
+  <title>FloodLab 3D — Urban Flood Digital Twin</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.115.0/Build/Cesium/Widgets/widgets.css" />
+  <script src="https://cdn.jsdelivr.net/npm/cesium@1.115.0/Build/Cesium/Cesium.js"></script>
+  <link rel="stylesheet" href="/assets/styles.css?v=3" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="identity">
+        <div class="identity-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none"><path d="M6 24c5-10 10-10 15 0s10 10 15 0" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M6 15c5-10 10-10 15 0s10 10 15 0" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg>
+        </div>
+        <div>
+          <div class="logo-name">flood<span>lab</span><sup>3D</sup></div>
+          <div class="logo-sub">URBAN FLOOD DIGITAL TWIN</div>
+        </div>
+      </div>
+      <div class="header-separator"></div>
+      <div class="header-region"><span class="tiny-square"></span> STUDY AREA <b>BELLINGE, ODENSE (EPSG:25832)</b></div>
+      <div class="topbar-end">
+        <span id="tiles-pill" class="mode-pill database"><span class="live-dot"></span> OGC 3D TILES</span>
+        <span id="mode-pill" class="mode-pill"><span class="live-dot"></span> INITIALIZING</span>
+        <span class="version">V0.2 · WEBGIS</span>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <div class="side-content">
+        <h1>3D Flood Simulation</h1>
+        <p class="intro">Select a storm return period (T=2y to T=1000y). Automatically jumps to peak inundation to compare flood depth and structural damage.</p>
+
+        <div class="section-divider"></div>
+        <div class="section-row"><span class="section-heading">Storm &amp; Flood Scenarios</span><span class="section-info">T=2y → T=1000y</span></div>
+        <div id="extrapolation-banner" class="extrapolation-banner" hidden>
+          <strong>Illustrative Extrapolation:</strong> derived from <code>T=100y</code> terrain spreading (non-SWMM fallback); not for engineering design.
+        </div>
+        <div id="scenario-list" class="scenario-list"><div class="placeholder-card">Loading scenarios...</div></div>
+
+        <div class="section-divider mid"></div>
+        <div class="section-row"><span class="section-heading">Timeline Playback</span><span id="step-count" class="section-info">Step 01 / 25</span></div>
+        <div class="time-card">
+          <div class="time-top">
+            <div>
+              <div class="overline">SIMULATION TIME</div>
+              <div id="clock-readout" class="time-value">00:00<span> / 04:00</span></div>
+            </div>
+            <div class="timer-icon" aria-hidden="true">◷</div>
+          </div>
+          <input id="timeline" type="range" min="0" max="24" step="1" value="0" aria-label="Simulation Timestep" />
+          <div class="time-ends"><span>Start</span><span>Peak</span><span>End</span></div>
+          <div class="play-row">
+            <button id="play-btn" class="play-btn" type="button"><span id="play-icon">▶</span><span id="play-label">Play Simulation</span></button>
+            <button id="peak-btn" class="peak-btn" type="button" title="Jump to scenario peak flood step">⚡ Peak</button>
+            <button id="reset-time" class="small-btn" type="button" title="Reset to first timestep">↺</button>
+            <button id="speed-btn" class="speed-label" type="button" title="Cycle playback speed (0.5×, 1×, 2×, 4×)">Speed <b id="speed-value">1×</b></button>
+          </div>
+        </div>
+
+        <div class="section-divider mid"></div>
+        <div class="section-row"><span class="section-heading">3D Layers</span><span class="section-info">Toggle</span></div>
+        <div class="layer-list">
+          <label class="layer-item"><span class="layer-dot water-dot"></span><span>Flood Water Surface (Depth Ramp)</span><input type="checkbox" data-layer="water" checked /><span class="toggle"></span></label>
+          <label class="layer-item"><span class="layer-dot building-dot"></span><span>3D Buildings (Damage Styling)</span><input type="checkbox" data-layer="buildings" checked /><span class="toggle"></span></label>
+          <div class="lod-selector" role="group" aria-label="CityGML LOD Mode">
+            <span class="lod-label">CityGML LOD</span>
+            <div class="lod-pills">
+              <button type="button" class="lod-btn active" data-lod="AUTO">Auto</button>
+              <button type="button" class="lod-btn" data-lod="LOD0">LOD0</button>
+              <button type="button" class="lod-btn" data-lod="LOD1">LOD1</button>
+              <button type="button" class="lod-btn" data-lod="LOD2">LOD2</button>
+            </div>
+          </div>
+          <label class="layer-item"><span class="layer-dot drain-dot"></span><span>Drainage Network (Pipes &amp; Manholes)</span><input type="checkbox" data-layer="drains" checked /><span class="toggle"></span></label>
+          <label class="layer-item"><span class="layer-dot terrain-dot"></span><span>2.5D TIN Terrain (5m Contours)</span><input type="checkbox" data-layer="terrain" checked /><span class="toggle"></span></label>
+          <div class="lod-selector" role="group" aria-label="Vertical Z Exaggeration">
+            <span class="lod-label">Vertical Z</span>
+            <div class="lod-pills">
+              <button type="button" class="zscale-btn" data-zscale="1">1×</button>
+              <button type="button" class="zscale-btn active" data-zscale="2">2×</button>
+              <button type="button" class="zscale-btn" data-zscale="3">3×</button>
+              <button type="button" class="zscale-btn" data-zscale="5">5×</button>
+            </div>
+          </div>
+          <label class="layer-item"><span class="layer-dot slope-dot"></span><span>Terrain Slope Gradient</span><input type="checkbox" data-layer="slope" /><span class="toggle"></span></label>
+        </div>
+
+        <div class="sidebar-footnote"><span class="info-circle">i</span><span id="source-notice">Coupled 1D–2D PySWMM hydrodynamic simulation results from PostGIS (EPSG:25832 / DVR90).</span></div>
+      </div>
+      <footer class="sidebar-footer"><span class="footer-signal"></span><span>CESIUMJS · 3D TILES</span><span class="footer-end">WEBGIS · 2026</span></footer>
+    </aside>
+
+    <main class="main-view">
+      <div id="cesiumContainer" class="canvas-wrap">
+        <div id="viewport-loading" class="viewport-loading">
+          <div class="loading-ring"></div>
+          <div>INITIALIZING CESIUM 3D GLOBE</div>
+          <small>Loading 2.5D TIN terrain and OGC 3D Tiles</small>
+        </div>
+      </div>
+
+      <div class="map-top-left">
+        <h2 class="map-title">Urban Inundation <span>Explorer</span></h2>
+        <div id="map-subtitle" class="map-subtitle">Study Area · Loading...</div>
+      </div>
+
+      <div class="map-top-right">
+        <div class="north-arrow"><span>N</span><svg viewBox="0 0 28 28" width="26" height="26"><path d="M14 3 21 22 14 18 7 22Z" fill="#38bdf8"/><path d="M14 3v15L7 22Z" fill="#0369a1"/></svg></div>
+        <div class="view-tag">PERSPECTIVE <b>3D</b></div>
+      </div>
+
+      <div class="map-side-controls">
+        <button id="zoom-in" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+        <button id="zoom-out" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+        <span class="control-gap"></span>
+        <button id="reset-camera" type="button" title="Reset camera view" aria-label="Reset camera view">⌖</button>
+      </div>
+
+      <div class="map-legends">
+        <div id="slope-legend" class="slope-legend" hidden>
+          <div class="slope-legend-header">
+            <span>TERRAIN SLOPE</span>
+            <span id="slope-legend-mean">--</span>
+          </div>
+          <div class="slope-legend-bar"></div>
+          <div class="slope-legend-scale">
+            <span>0.0° (Flat)</span>
+            <span id="slope-legend-max">--</span>
+          </div>
+        </div>
+
+        <div id="map-legend" class="map-legend">
+          <div class="map-legend-header">
+            <span>3D COLOR LEGEND</span>
+            <button id="legend-toggle" type="button" class="legend-toggle-btn">Collapse</button>
+          </div>
+          <div id="map-legend-body" class="map-legend-body">
+            <div id="legend-water-section" class="legend-group">
+              <div class="legend-group-title">Flood Water Depth (0.05 m → ≥ 4.5 m)</div>
+              <div class="water-legend-bar"></div>
+              <div class="slope-legend-scale">
+                <span>0.05m</span>
+                <span>0.25m</span>
+                <span>0.6m</span>
+                <span>1.2m</span>
+                <span>2.2m</span>
+                <span>≥4.5m</span>
+              </div>
+              <div class="legend-note">Cyan: shallow · Blue: deep · Violet → Crimson: severe. Click water surface to inspect exact depth.</div>
+            </div>
+
+            <div id="legend-elev-section" class="legend-group">
+              <div class="legend-title-row">
+                <div class="legend-group-title">Ground Elevation (DVR90)</div>
+                <span class="legend-sub">5 m Contours</span>
+              </div>
+              <div class="elev-legend-bar"></div>
+              <div class="slope-legend-scale">
+                <span id="elev-legend-min">9.8 m</span>
+                <span>Valley → Ridge</span>
+                <span id="elev-legend-max">58.5 m</span>
+              </div>
+            </div>
+
+            <div class="legend-group">
+              <div class="legend-group-title">3D Building Damage Tiers</div>
+              <div class="legend-items">
+                <div class="legend-row"><span class="swatch sw-bldg-safe"></span><span>Cream / Slate: Safe (Unflooded)</span></div>
+                <div class="legend-row"><span class="swatch sw-bldg-yellow"></span><span><b>Yellow</b>: Slight (1–20% damage)</span></div>
+                <div class="legend-row"><span class="swatch sw-bldg-orange"></span><span><b>Orange</b>: Moderate (20–50% damage)</span></div>
+                <div class="legend-row"><span class="swatch sw-bldg-red"></span><span><b>Red</b>: Severe (&gt; 50% damage)</span></div>
+              </div>
+            </div>
+
+            <div class="legend-group">
+              <div class="legend-group-title">Subsurface Drainage Network</div>
+              <div class="legend-items">
+                <div class="legend-row"><span class="swatch sw-pipe-ok"></span><span>Green Pipe: Normal (&lt; 75% load)</span></div>
+                <div class="legend-row"><span class="swatch sw-pipe-warn"></span><span>Amber Pipe: Near Full (75–94% fill / 75–99% load)</span></div>
+                <div class="legend-row"><span class="swatch sw-pipe-backwater"></span><span>Crimson Pipe: Full Backwater (≥ 95% fill)</span></div>
+                <div class="legend-row"><span class="swatch sw-pipe-full"></span><span>Red Pipe (Thick): Flow Surcharged (≥ 100% load)</span></div>
+                <div class="legend-row"><span class="swatch sw-node-ok"></span><span>Pink Shaft: Normal Manhole</span></div>
+                <div class="legend-row"><span class="swatch sw-node-spill"></span><span>Red Enlarged Shaft: Surcharging / Spilling</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-bottom-left"><span class="hint-icon">⌘</span> Drag to rotate <span class="hint-sep">·</span> Scroll to zoom <span class="hint-sep">·</span> Click Building / Water / Pipe for details</div>
+      <div class="map-bottom-right"><span id="elev-readout" class="coordinate-tile">Ground Elev: -- m (DVR90) · Z×2</span></div>
+
+      <div id="building-popup" class="building-popup" hidden>
+        <button id="popup-close" class="popup-close" type="button" aria-label="Close">×</button>
+        <div class="popup-eyebrow">STRUCTURE DETAILS</div>
+        <strong id="popup-id">B-001</strong>
+        <div id="popup-meta" class="popup-meta"></div>
+        <div class="popup-depth">
+          <div>Cell Water Depth: <b id="popup-depth">0.00 m</b></div>
+          <div id="popup-wse-row" class="popup-sub-line">Water Surface Elev (DVR90): <b id="popup-wse">--</b></div>
+        </div>
+        <div id="popup-damage-section" class="popup-damage-section">
+          <div class="popup-bar-head">
+            <span>STRUCTURAL DAMAGE</span>
+            <b id="popup-damage-val">0.0%</b>
+          </div>
+          <div class="popup-bar-track">
+            <div id="popup-damage-bar" class="popup-bar-fill"></div>
+          </div>
+          <div class="popup-bar-foot">
+            <span>Submerged: <b id="popup-submerged-depth">0.00 m</b></span>
+            <span id="popup-risk-level">SAFE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics-strip">
+        <div class="metrics-intro"><div class="metrics-symbol" aria-hidden="true">▥</div><div><strong>Flood Metrics</strong><div class="metrics-sub">Current timestep</div></div></div>
+        <div class="metric"><div class="metric-label"><span class="metric-marker blue"></span>WATER DEPTH</div><div class="metric-value"><b id="max-depth">0.00</b><span>m</span></div><div class="metric-caption">Max: <span id="max-depth-sub">0.00</span>m · Avg: <span id="avg-depth-sub">0.00</span>m</div></div>
+        <div class="metric"><div class="metric-label"><span class="metric-marker aqua"></span>FLOODED AREA</div><div class="metric-value"><b id="flooded-area">0</b><span>m²</span></div><div class="metric-caption">Depth threshold ≥ 0.10 m</div></div>
+        <div class="metric"><div class="metric-label"><span class="metric-marker orange"></span>AFFECTED BUILDINGS</div><div class="metric-value"><b id="affected-buildings">0</b><span>/ <em id="total-buildings">0</em></span></div><div class="metric-caption">Critical at risk: <b id="critical-facilities">0</b></div></div>
+        <div class="metric"><div class="metric-label"><span class="metric-marker red"></span>SURCHARGED PIPES</div><div class="metric-value"><b id="surcharged-pipes">0</b><span>/ <em id="total-pipes">0</em></span></div><div class="metric-caption">Max load: <span id="max-pipe-load">0.0</span>%<span id="pipe-breakdown"></span></div></div>
+        <div class="metric"><div class="metric-label"><span class="metric-marker rose"></span>SURCHARGED MANHOLES</div><div class="metric-value"><b id="surcharged-nodes">0</b><span>/ <em id="total-nodes">0</em></span></div><div class="metric-caption">Max spill: <span id="max-manhole-spill">0.00</span>m</div></div>
+        <div class="metric status-metric"><div class="metric-label"><span class="metric-marker green"></span>DATA SOURCE</div><div id="source-label" class="source-value">Checking...</div><div id="state-label" class="metric-caption">No data</div></div>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="/app.js?v=3"></script>
+</body>
+</html>

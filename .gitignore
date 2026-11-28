@@ -1,0 +1,5 @@
+legacy/
+**/__pycache__
+source_data/
+database/
+processed_data/

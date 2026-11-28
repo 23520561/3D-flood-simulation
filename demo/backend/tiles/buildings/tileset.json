@@ -1,0 +1,1737 @@
+{
+  "asset": {
+    "version": "1.0",
+    "tilesetVersion": "3.2.0",
+    "generator": "FloodLab 3D Z-Up Adaptive Quadtree Tiler for CesiumJS"
+  },
+  "geometricError": 64.0,
+  "root": {
+    "transform": [
+      -0.177968,
+      0.984036,
+      0.0,
+      0.0,
+      -0.809266,
+      -0.14636,
+      0.568917,
+      0.0,
+      0.559835,
+      0.101249,
+      0.822395,
+      0.0,
+      3578815.340232,
+      647246.446203,
+      5222068.395214,
+      1.0
+    ],
+    "boundingVolume": {
+      "box": [
+        2445.057,
+        2205.867,
+        37.956,
+        2367.585,
+        0,
+        0,
+        0,
+        2106.576,
+        0,
+        0,
+        0,
+        24.883
+      ]
+    },
+    "geometricError": 24.0,
+    "refine": "REPLACE",
+    "content": {
+      "uri": "lod0_root.b3dm"
+    },
+    "children": [
+      {
+        "boundingVolume": {
+          "box": [
+            1502.572,
+            1152.907,
+            42.431,
+            1050.782,
+            0,
+            0,
+            0,
+            1053.593,
+            0,
+            0,
+            0,
+            15.942
+          ]
+        },
+        "geometricError": 5.5,
+        "refine": "REPLACE",
+        "content": {
+          "uri": "q00_lod1.b3dm"
+        },
+        "children": [
+          {
+            "boundingVolume": {
+              "box": [
+                1502.572,
+                1152.907,
+                42.431,
+                1050.782,
+                0,
+                0,
+                0,
+                1053.593,
+                0,
+                0,
+                0,
+                15.942
+              ]
+            },
+            "geometricError": 0.0,
+            "refine": "REPLACE",
+            "content": {
+              "uri": "q00_lod2.b3dm"
+            }
+          }
+        ]
+      },
+      {
+        "boundingVolume": {
+          "box": [
+            3588.444,
+            1204.853,
+            30.418,
+            1158.748,
+            0,
+            0,
+            0,
+            1016.954,
+            0,
+            0,
+            0,
+            16.227
+          ]
+        },
+        "geometricError": 16.0,
+        "refine": "REPLACE",
+        "children": [
+          {
+            "boundingVolume": {
+              "box": [
+                3007.545,
+                720.975,
+                31.619,
+                574.582,
+                0,
+                0,
+                0,
+                533.075,
+                0,
+                0,
+                0,
+                10.825
+              ]
+            },
+            "geometricError": 5.5,
+            "refine": "REPLACE",
+            "content": {
+              "uri": "q1000_lod1.b3dm"
+            },
+            "children": [
+              {
+                "boundingVolume": {
+                  "box": [
+                    3007.545,
+                    720.975,
+                    31.619,
+                    574.582,
+                    0,
+                    0,
+                    0,
+                    533.075,
+                    0,
+                    0,
+                    0,
+                    10.825
+                  ]
+                },
+                "geometricError": 0.0,
+                "refine": "REPLACE",
+                "content": {
+                  "uri": "q1000_lod2.b3dm"
+                }
+              }
+            ]
+          },
+          {
+            "boundingVolume": {
+              "box": [
+                4163.45,
+                926.085,
+                29.934,
+                583.503,
+                0,
+                0,
+                0,
+                291.473,
+                0,
+                0,
+                0,
+                15.472
+              ]
+            },
+            "geometricError": 8.0,
+            "refine": "REPLACE",
+            "children": [
+              {
+                "boundingVolume": {
+                  "box": [
+                    4054.631,
+                    899.083,
+                    18.91,
+                    73.105,
+                    0,
+                    0,
+                    0,
+                    23.417,
+                    0,
+                    0,
+                    0,
+                    2.969
+                  ]
+                },
+                "geometricError": 5.5,
+                "refine": "REPLACE",
+                "content": {
+                  "uri": "q101000_lod1.b3dm"
+                },
+                "children": [
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        4054.631,
+                        899.083,
+                        18.91,
+                        73.105,
+                        0,
+                        0,
+                        0,
+                        23.417,
+                        0,
+                        0,
+                        0,
+                        2.969
+                      ]
+                    },
+                    "geometricError": 0.0,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q101000_lod2.b3dm"
+                    }
+                  }
+                ]
+              },
+              {
+                "boundingVolume": {
+                  "box": [
+                    4423.013,
+                    784.903,
+                    22.335,
+                    253.573,
+                    0,
+                    0,
+                    0,
+                    149.775,
+                    0,
+                    0,
+                    0,
+                    7.773
+                  ]
+                },
+                "geometricError": 5.5,
+                "refine": "REPLACE",
+                "content": {
+                  "uri": "q101010_lod1.b3dm"
+                },
+                "children": [
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        4423.013,
+                        784.903,
+                        22.335,
+                        253.573,
+                        0,
+                        0,
+                        0,
+                        149.775,
+                        0,
+                        0,
+                        0,
+                        7.773
+                      ]
+                    },
+                    "geometricError": 0.0,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q101010_lod2.b3dm"
+                    }
+                  }
+                ]
+              },
+              {
+                "boundingVolume": {
+                  "box": [
+                    3873.295,
+                    1072.403,
+                    31.298,
+                    293.347,
+                    0,
+                    0,
+                    0,
+                    144.57,
+                    0,
+                    0,
+                    0,
+                    14.072
+                  ]
+                },
+                "geometricError": 5.5,
+                "refine": "REPLACE",
+                "content": {
+                  "uri": "q101001_lod1.b3dm"
+                },
+                "children": [
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        3873.295,
+                        1072.403,
+                        31.298,
+                        293.347,
+                        0,
+                        0,
+                        0,
+                        144.57,
+                        0,
+                        0,
+                        0,
+                        14.072
+                      ]
+                    },
+                    "geometricError": 0.0,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q101001_lod2.b3dm"
+                    }
+                  }
+                ]
+              },
+              {
+                "boundingVolume": {
+                  "box": [
+                    4451.221,
+                    1061.591,
+                    26.813,
+                    295.576,
+                    0,
+                    0,
+                    0,
+                    147.864,
+                    0,
+                    0,
+                    0,
+                    9.9
+                  ]
+                },
+                "geometricError": 5.5,
+                "refine": "REPLACE",
+                "content": {
+                  "uri": "q101011_lod1.b3dm"
+                },
+                "children": [
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        4451.221,
+                        1061.591,
+                        26.813,
+                        295.576,
+                        0,
+                        0,
+                        0,
+                        147.864,
+                        0,
+                        0,
+                        0,
+                        9.9
+                      ]
+                    },
+                    "geometricError": 0.0,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q101011_lod2.b3dm"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "boundingVolume": {
+              "box": [
+                3020.683,
+                1697.584,
+                34.967,
+                590.982,
+                0,
+                0,
+                0,
+                520.41,
+                0,
+                0,
+                0,
+                11.572
+              ]
+            },
+            "geometricError": 8.0,
+            "refine": "REPLACE",
+            "children": [
+              {
+                "boundingVolume": {
+                  "box": [
+                    2771.63,
+                    1461.477,
+                    36.587,
+                    260.992,
+                    0,
+                    0,
+                    0,
+                    238.757,
+                    0,
+                    0,
+                    0,
+                    9.242
+                  ]
+                },
+                "geometricError": 5.5,
+                "refine": "REPLACE",
+                "content": {
+                  "uri": "q100100_lod1.b3dm"
+                },
+                "children": [
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        2771.63,
+                        1461.477,
+                        36.587,
+                        260.992,
+                        0,
+                        0,
+                        0,
+                        238.757,
+                        0,
+                        0,
+                        0,
+                        9.242
+                      ]
+                    },
+                    "geometricError": 0.0,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q100100_lod2.b3dm"
+                    }
+                  }
+                ]
+              },
+              {
+                "boundingVolume": {
+                  "box": [
+                    3310.897,
+                    1444.35,
+                    34.551,
+                    300.768,
+                    0,
+                    0,
+                    0,
+                    266.819,
+                    0,
+                    0,
+                    0,
+                    11.001
+                  ]
+                },
+                "geometricError": 5.5,
+                "refine": "REPLACE",
+                "content": {
+                  "uri": "q100110_lod1.b3dm"
+                },
+                "children": [
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        3310.897,
+                        1444.35,
+                        34.551,
+                        300.768,
+                        0,
+                        0,
+                        0,
+                        266.819,
+                        0,
+                        0,
+                        0,
+                        11.001
+                      ]
+                    },
+                    "geometricError": 0.0,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q100110_lod2.b3dm"
+                    }
+                  }
+                ]
+              },
+              {
+                "boundingVolume": {
+                  "box": [
+                    2726.155,
+                    1946.3,
+                    38.105,
+                    296.448,
+                    0,
+                    0,
+                    0,
+                    257.591,
+                    0,
+                    0,
+                    0,
+                    6.18
+                  ]
+                },
+                "geometricError": 5.5,
+                "refine": "REPLACE",
+                "content": {
+                  "uri": "q100101_lod1.b3dm"
+                },
+                "children": [
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        2726.155,
+                        1946.3,
+                        38.105,
+                        296.448,
+                        0,
+                        0,
+                        0,
+                        257.591,
+                        0,
+                        0,
+                        0,
+                        6.18
+                      ]
+                    },
+                    "geometricError": 0.0,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q100101_lod2.b3dm"
+                    }
+                  }
+                ]
+              },
+              {
+                "boundingVolume": {
+                  "box": [
+                    3295.726,
+                    1952.799,
+                    38.134,
+                    297.714,
+                    0,
+                    0,
+                    0,
+                    265.181,
+                    0,
+                    0,
+                    0,
+                    8.049
+                  ]
+                },
+                "geometricError": 7.5,
+                "refine": "REPLACE",
+                "children": [
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        3147.04,
+                        1829.071,
+                        36.63,
+                        148.941,
+                        0,
+                        0,
+                        0,
+                        135.753,
+                        0,
+                        0,
+                        0,
+                        6.012
+                      ]
+                    },
+                    "geometricError": 5.5,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q10011100_lod1.b3dm"
+                    },
+                    "children": [
+                      {
+                        "boundingVolume": {
+                          "box": [
+                            3147.04,
+                            1829.071,
+                            36.63,
+                            148.941,
+                            0,
+                            0,
+                            0,
+                            135.753,
+                            0,
+                            0,
+                            0,
+                            6.012
+                          ]
+                        },
+                        "geometricError": 0.0,
+                        "refine": "REPLACE",
+                        "content": {
+                          "uri": "q10011100_lod2.b3dm"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        3442.443,
+                        1821.546,
+                        36.555,
+                        150.995,
+                        0,
+                        0,
+                        0,
+                        133.72,
+                        0,
+                        0,
+                        0,
+                        6.384
+                      ]
+                    },
+                    "geometricError": 5.5,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q10011110_lod1.b3dm"
+                    },
+                    "children": [
+                      {
+                        "boundingVolume": {
+                          "box": [
+                            3442.443,
+                            1821.546,
+                            36.555,
+                            150.995,
+                            0,
+                            0,
+                            0,
+                            133.72,
+                            0,
+                            0,
+                            0,
+                            6.384
+                          ]
+                        },
+                        "geometricError": 0.0,
+                        "refine": "REPLACE",
+                        "content": {
+                          "uri": "q10011110_lod2.b3dm"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        3158.004,
+                        2078.367,
+                        38.323,
+                        147.073,
+                        0,
+                        0,
+                        0,
+                        137.877,
+                        0,
+                        0,
+                        0,
+                        4.722
+                      ]
+                    },
+                    "geometricError": 5.5,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q10011101_lod1.b3dm"
+                    },
+                    "children": [
+                      {
+                        "boundingVolume": {
+                          "box": [
+                            3158.004,
+                            2078.367,
+                            38.323,
+                            147.073,
+                            0,
+                            0,
+                            0,
+                            137.877,
+                            0,
+                            0,
+                            0,
+                            4.722
+                          ]
+                        },
+                        "geometricError": 0.0,
+                        "refine": "REPLACE",
+                        "content": {
+                          "uri": "q10011101_lod2.b3dm"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        3435.261,
+                        2079.649,
+                        40.26,
+                        146.978,
+                        0,
+                        0,
+                        0,
+                        138.322,
+                        0,
+                        0,
+                        0,
+                        5.709
+                      ]
+                    },
+                    "geometricError": 5.5,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q10011111_lod1.b3dm"
+                    },
+                    "children": [
+                      {
+                        "boundingVolume": {
+                          "box": [
+                            3435.261,
+                            2079.649,
+                            40.26,
+                            146.978,
+                            0,
+                            0,
+                            0,
+                            138.322,
+                            0,
+                            0,
+                            0,
+                            5.709
+                          ]
+                        },
+                        "geometricError": 0.0,
+                        "refine": "REPLACE",
+                        "content": {
+                          "uri": "q10011111_lod2.b3dm"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "boundingVolume": {
+              "box": [
+                4147.52,
+                1706.869,
+                31.21,
+                570.277,
+                0,
+                0,
+                0,
+                514.907,
+                0,
+                0,
+                0,
+                13.887
+              ]
+            },
+            "geometricError": 8.0,
+            "refine": "REPLACE",
+            "children": [
+              {
+                "boundingVolume": {
+                  "box": [
+                    3866.452,
+                    1454.734,
+                    30.153,
+                    287.264,
+                    0,
+                    0,
+                    0,
+                    261.51,
+                    0,
+                    0,
+                    0,
+                    10.573
+                  ]
+                },
+                "geometricError": 7.5,
+                "refine": "REPLACE",
+                "children": [
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        3732.244,
+                        1331.776,
+                        31.298,
+                        152.956,
+                        0,
+                        0,
+                        0,
+                        138.551,
+                        0,
+                        0,
+                        0,
+                        9.428
+                      ]
+                    },
+                    "geometricError": 5.5,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q10110000_lod1.b3dm"
+                    },
+                    "children": [
+                      {
+                        "boundingVolume": {
+                          "box": [
+                            3732.244,
+                            1331.776,
+                            31.298,
+                            152.956,
+                            0,
+                            0,
+                            0,
+                            138.551,
+                            0,
+                            0,
+                            0,
+                            9.428
+                          ]
+                        },
+                        "geometricError": 0.0,
+                        "refine": "REPLACE",
+                        "content": {
+                          "uri": "q10110000_lod2.b3dm"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        4007.317,
+                        1331.361,
+                        27.592,
+                        146.392,
+                        0,
+                        0,
+                        0,
+                        129.86,
+                        0,
+                        0,
+                        0,
+                        7.948
+                      ]
+                    },
+                    "geometricError": 5.5,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q10110010_lod1.b3dm"
+                    },
+                    "children": [
+                      {
+                        "boundingVolume": {
+                          "box": [
+                            4007.317,
+                            1331.361,
+                            27.592,
+                            146.392,
+                            0,
+                            0,
+                            0,
+                            129.86,
+                            0,
+                            0,
+                            0,
+                            7.948
+                          ]
+                        },
+                        "geometricError": 0.0,
+                        "refine": "REPLACE",
+                        "content": {
+                          "uri": "q10110010_lod2.b3dm"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        3726.87,
+                        1580.018,
+                        31.425,
+                        141.06,
+                        0,
+                        0,
+                        0,
+                        129.186,
+                        0,
+                        0,
+                        0,
+                        9.034
+                      ]
+                    },
+                    "geometricError": 5.5,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q10110001_lod1.b3dm"
+                    },
+                    "children": [
+                      {
+                        "boundingVolume": {
+                          "box": [
+                            3726.87,
+                            1580.018,
+                            31.425,
+                            141.06,
+                            0,
+                            0,
+                            0,
+                            129.186,
+                            0,
+                            0,
+                            0,
+                            9.034
+                          ]
+                        },
+                        "geometricError": 0.0,
+                        "refine": "REPLACE",
+                        "content": {
+                          "uri": "q10110001_lod2.b3dm"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        4003.906,
+                        1579.415,
+                        29.192,
+                        145.74,
+                        0,
+                        0,
+                        0,
+                        136.824,
+                        0,
+                        0,
+                        0,
+                        6.5
+                      ]
+                    },
+                    "geometricError": 5.5,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q10110011_lod1.b3dm"
+                    },
+                    "children": [
+                      {
+                        "boundingVolume": {
+                          "box": [
+                            4003.906,
+                            1579.415,
+                            29.192,
+                            145.74,
+                            0,
+                            0,
+                            0,
+                            136.824,
+                            0,
+                            0,
+                            0,
+                            6.5
+                          ]
+                        },
+                        "geometricError": 0.0,
+                        "refine": "REPLACE",
+                        "content": {
+                          "uri": "q10110011_lod2.b3dm"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "boundingVolume": {
+                  "box": [
+                    4429.563,
+                    1453.678,
+                    30.398,
+                    288.233,
+                    0,
+                    0,
+                    0,
+                    261.223,
+                    0,
+                    0,
+                    0,
+                    12.919
+                  ]
+                },
+                "geometricError": 7.5,
+                "refine": "REPLACE",
+                "children": [
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        4286.148,
+                        1333.634,
+                        31.871,
+                        144.701,
+                        0,
+                        0,
+                        0,
+                        134.488,
+                        0,
+                        0,
+                        0,
+                        11.445
+                      ]
+                    },
+                    "geometricError": 5.5,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q10111000_lod1.b3dm"
+                    },
+                    "children": [
+                      {
+                        "boundingVolume": {
+                          "box": [
+                            4286.148,
+                            1333.634,
+                            31.871,
+                            144.701,
+                            0,
+                            0,
+                            0,
+                            134.488,
+                            0,
+                            0,
+                            0,
+                            11.445
+                          ]
+                        },
+                        "geometricError": 0.0,
+                        "refine": "REPLACE",
+                        "content": {
+                          "uri": "q10111000_lod2.b3dm"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        4566.779,
+                        1326.394,
+                        29.143,
+                        148.095,
+                        0,
+                        0,
+                        0,
+                        133.67,
+                        0,
+                        0,
+                        0,
+                        11.038
+                      ]
+                    },
+                    "geometricError": 5.5,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q10111010_lod1.b3dm"
+                    },
+                    "children": [
+                      {
+                        "boundingVolume": {
+                          "box": [
+                            4566.779,
+                            1326.394,
+                            29.143,
+                            148.095,
+                            0,
+                            0,
+                            0,
+                            133.67,
+                            0,
+                            0,
+                            0,
+                            11.038
+                          ]
+                        },
+                        "geometricError": 0.0,
+                        "refine": "REPLACE",
+                        "content": {
+                          "uri": "q10111010_lod2.b3dm"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        4290.922,
+                        1579.53,
+                        30.681,
+                        146.317,
+                        0,
+                        0,
+                        0,
+                        131.469,
+                        0,
+                        0,
+                        0,
+                        6.41
+                      ]
+                    },
+                    "geometricError": 5.5,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q10111001_lod1.b3dm"
+                    },
+                    "children": [
+                      {
+                        "boundingVolume": {
+                          "box": [
+                            4290.922,
+                            1579.53,
+                            30.681,
+                            146.317,
+                            0,
+                            0,
+                            0,
+                            131.469,
+                            0,
+                            0,
+                            0,
+                            6.41
+                          ]
+                        },
+                        "geometricError": 0.0,
+                        "refine": "REPLACE",
+                        "content": {
+                          "uri": "q10111001_lod2.b3dm"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        4568.306,
+                        1579.867,
+                        26.394,
+                        149.349,
+                        0,
+                        0,
+                        0,
+                        135.032,
+                        0,
+                        0,
+                        0,
+                        8.915
+                      ]
+                    },
+                    "geometricError": 5.5,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q10111011_lod1.b3dm"
+                    },
+                    "children": [
+                      {
+                        "boundingVolume": {
+                          "box": [
+                            4568.306,
+                            1579.867,
+                            26.394,
+                            149.349,
+                            0,
+                            0,
+                            0,
+                            135.032,
+                            0,
+                            0,
+                            0,
+                            8.915
+                          ]
+                        },
+                        "geometricError": 0.0,
+                        "refine": "REPLACE",
+                        "content": {
+                          "uri": "q10111011_lod2.b3dm"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "boundingVolume": {
+                  "box": [
+                    3867.05,
+                    1958.626,
+                    36.203,
+                    289.802,
+                    0,
+                    0,
+                    0,
+                    262.588,
+                    0,
+                    0,
+                    0,
+                    8.78
+                  ]
+                },
+                "geometricError": 5.5,
+                "refine": "REPLACE",
+                "content": {
+                  "uri": "q101101_lod1.b3dm"
+                },
+                "children": [
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        3867.05,
+                        1958.626,
+                        36.203,
+                        289.802,
+                        0,
+                        0,
+                        0,
+                        262.588,
+                        0,
+                        0,
+                        0,
+                        8.78
+                      ]
+                    },
+                    "geometricError": 0.0,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q101101_lod2.b3dm"
+                    }
+                  }
+                ]
+              },
+              {
+                "boundingVolume": {
+                  "box": [
+                    4409.862,
+                    1951.932,
+                    29.964,
+                    291.116,
+                    0,
+                    0,
+                    0,
+                    253.325,
+                    0,
+                    0,
+                    0,
+                    12.513
+                  ]
+                },
+                "geometricError": 5.5,
+                "refine": "REPLACE",
+                "content": {
+                  "uri": "q101111_lod1.b3dm"
+                },
+                "children": [
+                  {
+                    "boundingVolume": {
+                      "box": [
+                        4409.862,
+                        1951.932,
+                        29.964,
+                        291.116,
+                        0,
+                        0,
+                        0,
+                        253.325,
+                        0,
+                        0,
+                        0,
+                        12.513
+                      ]
+                    },
+                    "geometricError": 0.0,
+                    "refine": "REPLACE",
+                    "content": {
+                      "uri": "q101111_lod2.b3dm"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "boundingVolume": {
+          "box": [
+            1242.108,
+            3205.358,
+            48.715,
+            1164.635,
+            0,
+            0,
+            0,
+            999.981,
+            0,
+            0,
+            0,
+            13.743
+          ]
+        },
+        "geometricError": 16.0,
+        "refine": "REPLACE",
+        "children": [
+          {
+            "boundingVolume": {
+              "box": [
+                663.184,
+                2715.726,
+                48.483,
+                585.702,
+                0,
+                0,
+                0,
+                475.708,
+                0,
+                0,
+                0,
+                12.593
+              ]
+            },
+            "geometricError": 5.5,
+            "refine": "REPLACE",
+            "content": {
+              "uri": "q0100_lod1.b3dm"
+            },
+            "children": [
+              {
+                "boundingVolume": {
+                  "box": [
+                    663.184,
+                    2715.726,
+                    48.483,
+                    585.702,
+                    0,
+                    0,
+                    0,
+                    475.708,
+                    0,
+                    0,
+                    0,
+                    12.593
+                  ]
+                },
+                "geometricError": 0.0,
+                "refine": "REPLACE",
+                "content": {
+                  "uri": "q0100_lod2.b3dm"
+                }
+              }
+            ]
+          },
+          {
+            "boundingVolume": {
+              "box": [
+                1820.136,
+                2637.115,
+                49.105,
+                582.848,
+                0,
+                0,
+                0,
+                431.565,
+                0,
+                0,
+                0,
+                13.234
+              ]
+            },
+            "geometricError": 5.5,
+            "refine": "REPLACE",
+            "content": {
+              "uri": "q0110_lod1.b3dm"
+            },
+            "children": [
+              {
+                "boundingVolume": {
+                  "box": [
+                    1820.136,
+                    2637.115,
+                    49.105,
+                    582.848,
+                    0,
+                    0,
+                    0,
+                    431.565,
+                    0,
+                    0,
+                    0,
+                    13.234
+                  ]
+                },
+                "geometricError": 0.0,
+                "refine": "REPLACE",
+                "content": {
+                  "uri": "q0110_lod2.b3dm"
+                }
+              }
+            ]
+          },
+          {
+            "boundingVolume": {
+              "box": [
+                677.611,
+                3666.431,
+                46.862,
+                566.692,
+                0,
+                0,
+                0,
+                416.022,
+                0,
+                0,
+                0,
+                9.299
+              ]
+            },
+            "geometricError": 5.5,
+            "refine": "REPLACE",
+            "content": {
+              "uri": "q0101_lod1.b3dm"
+            },
+            "children": [
+              {
+                "boundingVolume": {
+                  "box": [
+                    677.611,
+                    3666.431,
+                    46.862,
+                    566.692,
+                    0,
+                    0,
+                    0,
+                    416.022,
+                    0,
+                    0,
+                    0,
+                    9.299
+                  ]
+                },
+                "geometricError": 0.0,
+                "refine": "REPLACE",
+                "content": {
+                  "uri": "q0101_lod2.b3dm"
+                }
+              }
+            ]
+          },
+          {
+            "boundingVolume": {
+              "box": [
+                1824.787,
+                3726.286,
+                49.832,
+                581.672,
+                0,
+                0,
+                0,
+                479.053,
+                0,
+                0,
+                0,
+                12.0
+              ]
+            },
+            "geometricError": 5.5,
+            "refine": "REPLACE",
+            "content": {
+              "uri": "q0111_lod1.b3dm"
+            },
+            "children": [
+              {
+                "boundingVolume": {
+                  "box": [
+                    1824.787,
+                    3726.286,
+                    49.832,
+                    581.672,
+                    0,
+                    0,
+                    0,
+                    479.053,
+                    0,
+                    0,
+                    0,
+                    12.0
+                  ]
+                },
+                "geometricError": 0.0,
+                "refine": "REPLACE",
+                "content": {
+                  "uri": "q0111_lod2.b3dm"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "boundingVolume": {
+          "box": [
+            3629.696,
+            3253.205,
+            38.938,
+            1181.801,
+            0,
+            0,
+            0,
+            1059.235,
+            0,
+            0,
+            0,
+            17.215
+          ]
+        },
+        "geometricError": 16.0,
+        "refine": "REPLACE",
+        "children": [
+          {
+            "boundingVolume": {
+              "box": [
+                3114.987,
+                2727.948,
+                42.39,
+                510.815,
+                0,
+                0,
+                0,
+                533.886,
+                0,
+                0,
+                0,
+                13.702
+              ]
+            },
+            "geometricError": 5.5,
+            "refine": "REPLACE",
+            "content": {
+              "uri": "q1100_lod1.b3dm"
+            },
+            "children": [
+              {
+                "boundingVolume": {
+                  "box": [
+                    3114.987,
+                    2727.948,
+                    42.39,
+                    510.815,
+                    0,
+                    0,
+                    0,
+                    533.886,
+                    0,
+                    0,
+                    0,
+                    13.702
+                  ]
+                },
+                "geometricError": 0.0,
+                "refine": "REPLACE",
+                "content": {
+                  "uri": "q1100_lod2.b3dm"
+                }
+              }
+            ]
+          },
+          {
+            "boundingVolume": {
+              "box": [
+                4144.225,
+                2565.47,
+                36.879,
+                525.182,
+                0,
+                0,
+                0,
+                369.546,
+                0,
+                0,
+                0,
+                14.268
+              ]
+            },
+            "geometricError": 5.5,
+            "refine": "REPLACE",
+            "content": {
+              "uri": "q1110_lod1.b3dm"
+            },
+            "children": [
+              {
+                "boundingVolume": {
+                  "box": [
+                    4144.225,
+                    2565.47,
+                    36.879,
+                    525.182,
+                    0,
+                    0,
+                    0,
+                    369.546,
+                    0,
+                    0,
+                    0,
+                    14.268
+                  ]
+                },
+                "geometricError": 0.0,
+                "refine": "REPLACE",
+                "content": {
+                  "uri": "q1110_lod2.b3dm"
+                }
+              }
+            ]
+          },
+          {
+            "boundingVolume": {
+              "box": [
+                3041.754,
+                3718.48,
+                44.688,
+                593.819,
+                0,
+                0,
+                0,
+                465.245,
+                0,
+                0,
+                0,
+                11.003
+              ]
+            },
+            "geometricError": 5.5,
+            "refine": "REPLACE",
+            "content": {
+              "uri": "q1101_lod1.b3dm"
+            },
+            "children": [
+              {
+                "boundingVolume": {
+                  "box": [
+                    3041.754,
+                    3718.48,
+                    44.688,
+                    593.819,
+                    0,
+                    0,
+                    0,
+                    465.245,
+                    0,
+                    0,
+                    0,
+                    11.003
+                  ]
+                },
+                "geometricError": 0.0,
+                "refine": "REPLACE",
+                "content": {
+                  "uri": "q1101_lod2.b3dm"
+                }
+              }
+            ]
+          },
+          {
+            "boundingVolume": {
+              "box": [
+                4221.492,
+                3884.979,
+                40.902,
+                589.316,
+                0,
+                0,
+                0,
+                427.459,
+                0,
+                0,
+                0,
+                12.359
+              ]
+            },
+            "geometricError": 5.5,
+            "refine": "REPLACE",
+            "content": {
+              "uri": "q1111_lod1.b3dm"
+            },
+            "children": [
+              {
+                "boundingVolume": {
+                  "box": [
+                    4221.492,
+                    3884.979,
+                    40.902,
+                    589.316,
+                    0,
+                    0,
+                    0,
+                    427.459,
+                    0,
+                    0,
+                    0,
+                    12.359
+                  ]
+                },
+                "geometricError": 0.0,
+                "refine": "REPLACE",
+                "content": {
+                  "uri": "q1111_lod2.b3dm"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
