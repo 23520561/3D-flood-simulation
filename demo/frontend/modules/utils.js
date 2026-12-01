@@ -26,6 +26,12 @@ export const fmt = (n, digits = 0) =>
     maximumFractionDigits: digits,
   });
 
+export function formatPipeLoad(capacityRatio) {
+  const r = Number(capacityRatio || 0);
+  if (!Number.isFinite(r) || r <= 0) return '0%';
+  return r >= 1.0 ? `${r.toFixed(1)}×` : `${Math.round(r * 100)}%`;
+}
+
 /**
  * Earth conversion helper: ENU local meters (X: East, Z: North) to WGS84 (lon, lat)
  * using exact WGS84 ellipsoidal meridional (M) and prime-vertical (N) radii.

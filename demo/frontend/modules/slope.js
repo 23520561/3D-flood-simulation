@@ -67,7 +67,7 @@ export function computeCellSlopes(cellsInput, terrainGrid = null) {
     }
 
     if (dzdx === null || dzdz === null) {
-      let sumWX = 0, sumWZ = 0, totalW = 0;
+      let sumWX = 0, sumWZ = 0, sumWAxisX = 0, sumWAxisZ = 0;
       for (let ox = -1; ox <= 1; ox++) {
         for (let oz = -1; oz <= 1; oz++) {
           if (ox === 0 && oz === 0) continue;
@@ -79,13 +79,20 @@ export function computeCellSlopes(cellsInput, terrainGrid = null) {
           if (dist2 <= 0) continue;
           const dg = nb.ground - node.ground;
           const weight = 1 / dist2;
-          if (Math.abs(dx) > 1e-6) sumWX += (dg / dx) * weight * (dx * dx / dist2);
-          if (Math.abs(dz) > 1e-6) sumWZ += (dg / dz) * weight * (dz * dz / dist2);
-          totalW += weight;
+          if (Math.abs(dx) > 1e-6) {
+            const wX = weight * ((dx * dx) / dist2);
+            sumWX += (dg / dx) * wX;
+            sumWAxisX += wX;
+          }
+          if (Math.abs(dz) > 1e-6) {
+            const wZ = weight * ((dz * dz) / dist2);
+            sumWZ += (dg / dz) * wZ;
+            sumWAxisZ += wZ;
+          }
         }
       }
-      if (dzdx === null) dzdx = totalW > 0 ? sumWX / totalW : 0;
-      if (dzdz === null) dzdz = totalW > 0 ? sumWZ / totalW : 0;
+      if (dzdx === null) dzdx = sumWAxisX > 0 ? sumWX / sumWAxisX : 0;
+      if (dzdz === null) dzdz = sumWAxisZ > 0 ? sumWZ / sumWAxisZ : 0;
     }
 
     const ratio = Math.hypot(dzdx || 0, dzdz || 0);

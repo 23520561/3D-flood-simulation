@@ -86,9 +86,9 @@ globalThis.Cesium = {
   },
 };
 
-const { escapeHtml, localToWgs84, wgs84ToLocal, fmt } = await import('../modules/utils.js');
+const { escapeHtml, localToWgs84, wgs84ToLocal, fmt, formatPipeLoad } = await import('../modules/utils.js');
 const { extractContourSegments, extractTinContourSegments } = await import('../modules/terrain.js');
-const { buildTinSlopeBuckets } = await import('../modules/slope.js');
+const { buildTinSlopeBuckets, computeCellSlopes } = await import('../modules/slope.js');
 const {
   startPlayback,
   stopPlayback,
@@ -454,4 +454,25 @@ test('i18n: switches between en and vi with interpolation and fallback', () => {
   assert.equal(setLang('fr'), 'en');
   const fallbackCopy = getScenarioCopy({ id: 'CUSTOM_DEMO', name: 'Demo Rain', subtitle: 'Synthetic', return_period: 10, total_steps: 24 });
   assert.equal(fallbackCopy.title, 'Demo Rain');
+});
+
+test('utils: formatPipeLoad formats <=1x as percentage and >=1x as multiplier', () => {
+  assert.equal(formatPipeLoad(0), '0%');
+  assert.equal(formatPipeLoad(0.72), '72%');
+  assert.equal(formatPipeLoad(1.0), '1.0×');
+  assert.equal(formatPipeLoad(12.53), '12.5×');
+});
+
+test('slope: 3x3 boundary fallback normalizes by axis weight (no 50% underestimate)', () => {
+  // 3-cell L-shape: cell (0,0) has north=(0,10) (dzdz=0) and no east/west neighbor,
+  // so dzdx falls back to the 3x3 diagonal neighbor (10,10) with dz/dx = 1.0 (45 deg).
+  const cells = [
+    { x: 0, z: 0, width: 10, depth: 10, ground: 0 },
+    { x: 0, z: 10, width: 10, depth: 10, ground: 0 },
+    { x: 10, z: 10, width: 10, depth: 10, ground: 10 },
+  ];
+  const { items } = computeCellSlopes(cells);
+  const corner = items.find((it) => it.cell.x === 0 && it.cell.z === 0);
+  assert.ok(corner, 'Expected corner cell (0,0) in slope output');
+  assert.ok(Math.abs(corner.slopeDeg - 45) < 1e-6, `Expected 45 deg, got ${corner.slopeDeg}`);
 });

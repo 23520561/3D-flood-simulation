@@ -11,7 +11,7 @@ import { loadCesium3DTiles, applyBuildingDamageStyle, setTilesetVerticalScale } 
 import { buildWaterGrid, applyWaterState, setWaterVerticalScale } from './modules/water.js';
 import { buildSolidTerrain, setTerrainVerticalScale } from './modules/terrain.js';
 import { buildSlopeLayer, setSlopeVerticalScale } from './modules/slope.js';
-import { buildDrainageNetwork, applyPipeFlowState, applyNodeFlowState, setDrainageVerticalScale } from './modules/drainage.js';
+import { buildDrainageNetwork, applyPipeFlowState, applyNodeFlowState, setDrainageVerticalScale, getPipeLiveState, getNodeLiveState } from './modules/drainage.js';
 import { setupBuildingPicking, setPickingVerticalScale } from './modules/picking.js';
 import { stopPlayback } from './modules/timeline.js';
 import { t, applyTranslations } from './modules/i18n.js';
@@ -172,6 +172,20 @@ async function setStep(stepIndex) {
       };
       appState.selectedWaterCellInfo = updated;
       renderWaterCellPopup(updated);
+    } else if (appState.selectedPipeInfo) {
+      const live = getPipeLiveState(appState.selectedPipeInfo.id);
+      if (live) {
+        const updated = { ...appState.selectedPipeInfo, ...live };
+        appState.selectedPipeInfo = updated;
+        renderDrainagePopup(updated);
+      }
+    } else if (appState.selectedNodeInfo) {
+      const live = getNodeLiveState(appState.selectedNodeInfo.id);
+      if (live) {
+        const updated = { ...appState.selectedNodeInfo, ...live };
+        appState.selectedNodeInfo = updated;
+        renderDrainagePopup(updated);
+      }
     }
   } catch (err) {
     if (err?.name === 'AbortError') return;

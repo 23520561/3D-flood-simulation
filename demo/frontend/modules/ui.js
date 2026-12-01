@@ -1,7 +1,7 @@
 /**
  * DOM Binding, Controls, KPIs, Extrapolation Banner & Popups
  */
-import { $, fmt, escapeHtml } from './utils.js';
+import { $, fmt, escapeHtml, formatPipeLoad } from './utils.js';
 import { appState } from './state.js';
 import { zoomIn, zoomOut, fitCamera } from './viewer.js';
 import { setTilesetVisibility, setLodMode } from './tileset.js';
@@ -170,8 +170,7 @@ export function updateMetricsUI({
   }
   const maxPipeLoadEl = $('max-pipe-load');
   if (maxPipeLoadEl) {
-    const loadPct = ((maxCapacityRatio || 0) * 100).toFixed(1);
-    maxPipeLoadEl.textContent = loadPct;
+    maxPipeLoadEl.textContent = formatPipeLoad(maxCapacityRatio);
     maxPipeLoadEl.style.color = (maxCapacityRatio || 0) >= 1.0 ? '#f87171' : 'inherit';
   }
   const pipeBreakdownEl = $('pipe-breakdown');
@@ -379,7 +378,9 @@ export function renderDrainagePopup(info) {
       let flowModeLabel = t('popup.modeFree');
       let barPct = Math.min(100, Number(loadPct));
       let barHeader = t('popup.flowLoad');
-      let barValueText = `${escapeHtml(loadPct)}%`;
+      let barValueText = Number(info.capacityRatio || 0) >= 1.0
+        ? formatPipeLoad(info.capacityRatio)
+        : `${escapeHtml(loadPct)}%`;
 
       if (pipeStatus === 'FLOW_SURCHARGED') {
         statusColor = '#ef4444';

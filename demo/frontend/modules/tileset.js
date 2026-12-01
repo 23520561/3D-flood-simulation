@@ -11,6 +11,7 @@ let lastLodText = '';
 let lastDamageSignature = '';
 let verticalScale = 1;
 let baseRootTransform = null;
+let pendingDamageState = null;
 
 function getTileUri(tile) {
   return tile?._header?.content?.uri || tile?.content?.url || tile?._content?._resource?._url || '';
@@ -169,6 +170,10 @@ export async function loadCesium3DTiles(viewer, tilesetUrl) {
       syncTilesPill();
     });
 
+    if (pendingDamageState) {
+      applyBuildingDamageStyle(pendingDamageState);
+    }
+
     return tileset;
   } catch (err) {
     console.error('Failed loading Cesium 3D Tiles:', err);
@@ -206,6 +211,7 @@ export function getBuildingDamageColor(lossInfo) {
  * Dynamically highlights 3D buildings based on flood inundation and damage index
  */
 export function applyBuildingDamageStyle(damageState) {
+  pendingDamageState = damageState;
   if (!tileset) return;
 
   const structures = damageState?.structures || [];

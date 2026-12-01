@@ -7,6 +7,7 @@ import { appState } from './state.js';
 import { getPipeLiveState, getNodeLiveState } from './drainage.js';
 import { getTerrainHeightAt } from './terrain.js';
 import { findCellDepthAtWgs84 } from './water.js';
+import { t } from './i18n.js';
 
 let handler = null;
 let verticalScale = 1;
@@ -48,11 +49,11 @@ function updateCursorElevationHud(viewer, endPosition) {
     const local = wgs84ToLocal(lon, lat);
     const groundElev = getTerrainHeightAt(local.x, local.z);
     if (groundElev !== null && Number.isFinite(groundElev)) {
-      elevEl.textContent = `Ground Elev: +${groundElev.toFixed(1)} m (DVR90) · Z×${verticalScale}`;
+      elevEl.textContent = t('map.elevReadoutVal', { elev: `+${groundElev.toFixed(1)}`, scale: verticalScale });
       return;
     }
   }
-  elevEl.textContent = `Ground Elev: -- m (DVR90) · Z×${verticalScale}`;
+  elevEl.textContent = t('map.elevReadout', { scale: verticalScale });
 }
 
 function readProp(props, key, fallback) {

@@ -887,7 +887,7 @@ def read_conduit_flow_state(
             backwater_count = sum(1 for c in conduits if c["is_full_backwater"])
             surcharged_count = flow_sur_count + backwater_count
             max_ratio = round(max((c["capacity_ratio"] for c in conduits), default=0.0), 3)
-            max_flow = round(max((c["flow_rate"] for c in conduits), default=0.0), 3)
+            max_flow = round(max((abs(c["flow_rate"]) for c in conduits), default=0.0), 3)
 
             return {
                 "scenario_id": scenario_id,
@@ -976,7 +976,7 @@ def read_conduit_flow_state(
         backwater_count = sum(1 for c in conduits if c["is_full_backwater"])
         surcharged_count = flow_sur_count + backwater_count
         max_ratio = round(max((c["capacity_ratio"] for c in conduits), default=0.0), 3)
-        max_flow = round(max((c["flow_rate"] for c in conduits), default=0.0), 3)
+        max_flow = round(max((abs(c["flow_rate"]) for c in conduits), default=0.0), 3)
 
         return {
             "scenario_id": scenario_id,
@@ -1064,7 +1064,7 @@ def read_structural_loss_state(
                     f"    JOIN elevation_cell ec ON cs.cell_id = ec.cell_id "
                     f"    WHERE cs.scenario_id = %s AND array_length(cs.depths, 1) >= %s AND cs.depths[%s] > 0.005 "
                     f") "
-                    f"SELECT us.structure_id, us.cell_id::text, us.usage_category, us.base_elevation, "
+                    f"SELECT us.structure_id, us.cell_id::text, wc.cell_id::text AS wet_cell_id, us.usage_category, us.base_elevation, "
                     f"       wc.cell_depth, wc.z_ground, "
                     f"       ROUND((ST_Area(ST_Intersection(wc.geom, {fp_expr})) / GREATEST(ST_Area({fp_expr}), 0.1))::numeric, 3) AS coverage "
                     f"FROM wet_cells wc "
@@ -1082,11 +1082,9 @@ def read_structural_loss_state(
                     cell_d = float(r["cell_depth"] or 0.0)
                     wse = float(r["z_ground"] or 0.0) + cell_d
                     base_elev = float(r["base_elevation"] or 0.0)
-                    if cov < 0.15:
+                    if cov < 0.15 and r["wet_cell_id"] != r["cell_id"]:
                         # Skip edge sliver unless this cell is the structure's assigned cell
-                        existing = by_structure.get(sid)
-                        if not existing:
-                            continue
+                        continue
                     sub_c = round(min(4.0, max(0.0, wse - base_elev), cell_d + 0.30), 3)
                     if sub_c <= 0.005:
                         continue
@@ -1115,7 +1113,7 @@ def read_structural_loss_state(
             return {
                 "scenario_id": scenario_id,
                 "step": step,
-                "timestep_id": step,
+                "timestep_id": timestep_id,
                 "source": "postgis" if structures else "no-data",
                 "structures": structures,
                 "stats": {

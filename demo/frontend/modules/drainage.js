@@ -193,7 +193,7 @@ export function buildDrainageNetwork(viewer, nodes, conduits = [], sampleGround 
       nodePositions.push({
         x: n.x,
         z: n.z,
-        cartesian: Cesium.Cartesian3.fromDegrees(coords.lon, coords.lat, BELLINGE_HEIGHT + 0.1),
+        cartesian: Cesium.Cartesian3.fromDegrees(coords.lon, coords.lat, (BELLINGE_HEIGHT + 0.1) * verticalScale),
       });
     });
 
