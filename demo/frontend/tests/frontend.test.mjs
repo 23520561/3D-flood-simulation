@@ -114,7 +114,7 @@ const {
   waterEntities,
 } = await import('../modules/water.js');
 const { getBuildingDamageColor, loadCesium3DTiles } = await import('../modules/tileset.js');
-const { getLang, setLang, toggleLang, t } = await import('../modules/i18n.js');
+const { getLang, setLang, toggleLang, t, getScenarioCopy } = await import('../modules/i18n.js');
 
 test('utils: escapeHtml escapes all dangerous HTML characters', () => {
   const dirty = `<script>alert("xss" & '1')</script>`;
@@ -444,5 +444,14 @@ test('i18n: switches between en and vi with interpolation and fallback', () => {
   assert.equal(setLang('vi'), 'vi');
   assert.equal(t('sidebar.stepCount', { cur: '01', total: '25' }), 'Bước 01 / 25');
   assert.equal(toggleLang(), 'en');
+  const enCopy = getScenarioCopy({ id: 'BELLINGE_HIST_2013_W', return_period: 2, tide_regime: 'Free Outfall', total_steps: 60, dt_seconds: 60 });
+  assert.equal(enCopy.title, '2-Year Rain · Light (2013)');
+  assert.equal(enCopy.duration, '60 min (60 steps)');
+  setLang('vi');
+  const viCopy = getScenarioCopy({ id: 'BELLINGE_HIST_2013_W', return_period: 2, tide_regime: 'Free Outfall', total_steps: 60, dt_seconds: 60 });
+  assert.equal(viCopy.title, 'Mưa nhẹ · 2 năm/lần (2013)');
+  assert.equal(viCopy.outfall, 'Thoát tự do');
   assert.equal(setLang('fr'), 'en');
+  const fallbackCopy = getScenarioCopy({ id: 'CUSTOM_DEMO', name: 'Demo Rain', subtitle: 'Synthetic', return_period: 10, total_steps: 24 });
+  assert.equal(fallbackCopy.title, 'Demo Rain');
 });

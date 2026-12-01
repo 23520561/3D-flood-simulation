@@ -11,7 +11,7 @@ import { setSlopeVisibility } from './slope.js';
 import { setDrainageVisibility } from './drainage.js';
 import { clearSelection } from './picking.js';
 import { togglePlayback, stopPlayback, cyclePlaybackSpeed } from './timeline.js';
-import { t, getLang, toggleLang } from './i18n.js';
+import { t, getLang, toggleLang, getScenarioCopy } from './i18n.js';
 
 export function setModeBadge(mode, message) {
   const pill = $('mode-pill');
@@ -55,28 +55,27 @@ export function renderScenarioCards(scenarios, onSelectScenario, activeScenarioI
       severityClass = 'sc-rp-med';
     }
 
-    const rpBadge = sc.return_period
-      ? `<span class="sc-badge ${severityClass}">T=${escapeHtml(sc.return_period)}y</span>`
-      : (sc.intensity ? `<span class="sc-badge ${severityClass}">${escapeHtml(sc.intensity)}×</span>` : '');
+    const copy = getScenarioCopy(sc);
+    const rpBadge = copy.rpBadge
+      ? `<span class="sc-badge ${severityClass}">${escapeHtml(copy.rpBadge)}</span>`
+      : '';
 
     const extrapTag = sc.is_extrapolated ? `<span class="sc-tag-extrap">${escapeHtml(t('scenario.extrapTag'))}</span>` : '';
-    const tideInfo = sc.tide_regime || (sc.tide ? `+${sc.tide}m` : t('scenario.freeOutfall'));
-    const stepsCount = t('scenario.steps', { count: sc.total_steps || 24 });
     const extrapHint = sc.is_extrapolated
       ? `<div class="sc-disclaimer">${escapeHtml(t('scenario.extrapHint'))}</div>`
       : '';
 
     card.innerHTML = `
       <div class="sc-header">
-        <div class="sc-title">${escapeHtml(sc.name)}</div>
+        <div class="sc-title">${escapeHtml(copy.title)}</div>
         <div class="sc-badges">${extrapTag}${rpBadge}</div>
       </div>
-      <div class="sc-sub">${escapeHtml(sc.subtitle || sc.description || '')}</div>
+      <div class="sc-sub">${escapeHtml(copy.desc)}</div>
       ${extrapHint}
       <div class="sc-param">
-        <span>${escapeHtml(t('scenario.boundary'))}: <b>${escapeHtml(tideInfo)}</b></span>
+        <span>${escapeHtml(copy.outfall)}</span>
         <span class="sc-param-sep">·</span>
-        <span>${escapeHtml(stepsCount)}</span>
+        <span>${escapeHtml(copy.duration)}</span>
         <div class="radio-ring"></div>
       </div>
     `;

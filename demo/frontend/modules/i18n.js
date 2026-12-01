@@ -14,7 +14,7 @@ const DICT = {
     'topbar.modeDemo': 'DEMO MODE',
 
     'sidebar.title': '3D Flood Simulation',
-    'sidebar.intro': 'Select a storm return period (T=2y to T=1000y). Automatically jumps to peak inundation to compare flood depth and structural damage.',
+    'sidebar.intro': 'Pick a storm severity (T = once every N years). The map jumps to peak flooding so you can compare depth and building damage.',
     'sidebar.scenariosHeading': 'Storm & Flood Scenarios',
     'sidebar.extrapBanner': '<strong>Illustrative Extrapolation:</strong> derived from <code>T=100y</code> terrain spreading (non-SWMM fallback); not for engineering design.',
     'sidebar.loadingScenarios': 'Loading scenarios...',
@@ -45,10 +45,27 @@ const DICT = {
     'sidebar.sourceNotice': 'Coupled 1D–2D PySWMM hydrodynamic simulation results from PostGIS (EPSG:25832 / DVR90).',
 
     'scenario.extrapTag': 'EXTRAPOLATED',
-    'scenario.freeOutfall': 'Free Outfall',
-    'scenario.steps': '{count} steps',
+    'scenario.freeOutfall': 'Free drainage',
+    'scenario.rpBadge': 'T={rp}y',
+    'scenario.duration': '{mins} min ({steps} steps)',
+    'scenario.stepsOnly': '{steps} steps',
     'scenario.extrapHint': 'Illustrative terrain spreading fallback (non-SWMM).',
-    'scenario.boundary': 'Boundary',
+    'scenario.BELLINGE_HIST_2013_W.title': '2-Year Rain · Light (2013)',
+    'scenario.BELLINGE_HIST_2013_W.desc': 'Real storm on 12/08/2013 (west side). Minor puddles, almost no building damage.',
+    'scenario.BELLINGE_HIST_2021_E.title': '5-Year Rain · Moderate (2021)',
+    'scenario.BELLINGE_HIST_2021_E.desc': 'Real storm on 09/08/2021 (east side). Localized street ponding up to ~0.35 m.',
+    'scenario.BELLINGE_HIST_2012.title': '10-Year Rain · Heavy (2012)',
+    'scenario.BELLINGE_HIST_2012.desc': 'Real cloudburst on 29/06/2012 across Bellinge (baseline event).',
+    'scenario.BELLINGE_STORM_25YR.title': '25-Year Design Storm',
+    'scenario.BELLINGE_STORM_25YR.desc': '2012 storm scaled 1.75×. Low-lying streets flood up to ~0.5 m; a few buildings affected.',
+    'scenario.BELLINGE_STORM_100YR.title': '100-Year Extreme Storm',
+    'scenario.BELLINGE_STORM_100YR.desc': '2012 storm scaled 2.6×. Widespread flooding across drainage basins; dozens of buildings hit.',
+    'scenario.BELLINGE_STORM_250YR.title': '250-Year Severe Storm',
+    'scenario.BELLINGE_STORM_250YR.desc': '2012 storm scaled 3.4×. Deep flooding (~0.8 m) with heavy sewer surcharge.',
+    'scenario.BELLINGE_STORM_500YR.title': '500-Year Superstorm',
+    'scenario.BELLINGE_STORM_500YR.desc': '2012 storm scaled 4.2×. Major inundation (~1.0 m) impacting ~80+ buildings.',
+    'scenario.BELLINGE_STORM_1000YR.title': '1000-Year Catastrophic Storm',
+    'scenario.BELLINGE_STORM_1000YR.desc': '2012 storm scaled 5.2×. Worst-case flood (~1.15 m) hitting 110+ buildings.',
 
     'map.loadingTitle': 'INITIALIZING CESIUM 3D GLOBE',
     'map.loadingDetail': 'Loading 2.5D TIN terrain and OGC 3D Tiles',
@@ -190,7 +207,7 @@ const DICT = {
     'topbar.modeDemo': 'CHẾ ĐỘ DEMO',
 
     'sidebar.title': 'Mô phỏng Ngập lụt 3D',
-    'sidebar.intro': 'Chọn chu kỳ lặp trận mưa (T=2y đến T=1000y). Hệ thống tự động nhảy tới đỉnh ngập để so sánh độ sâu và thiệt hại công trình.',
+    'sidebar.intro': 'Chọn mức độ trận mưa (chu kỳ lặp N năm/lần). Bản đồ tự nhảy tới lúc ngập sâu nhất để so sánh độ sâu và thiệt hại.',
     'sidebar.scenariosHeading': 'Kịch bản Mưa & Ngập',
     'sidebar.extrapBanner': '<strong>Ngoại suy minh họa:</strong> suy diễn lan truyền địa hình từ <code>T=100y</code> (không chạy SWMM); không dùng cho thiết kế kỹ thuật.',
     'sidebar.loadingScenarios': 'Đang tải kịch bản...',
@@ -221,10 +238,27 @@ const DICT = {
     'sidebar.sourceNotice': 'Kết quả mô phỏng thủy lực 1D–2D PySWMM từ PostGIS (EPSG:25832 / DVR90).',
 
     'scenario.extrapTag': 'NGOẠI SUY',
-    'scenario.freeOutfall': 'Xả tự do',
-    'scenario.steps': '{count} bước',
+    'scenario.freeOutfall': 'Thoát tự do',
+    'scenario.rpBadge': '{rp} năm',
+    'scenario.duration': '{mins} phút ({steps} bước)',
+    'scenario.stepsOnly': '{steps} bước',
     'scenario.extrapHint': 'Ngoại suy lan truyền địa hình minh họa (không qua SWMM).',
-    'scenario.boundary': 'Biên hạ lưu',
+    'scenario.BELLINGE_HIST_2013_W.title': 'Mưa nhẹ · 2 năm/lần (2013)',
+    'scenario.BELLINGE_HIST_2013_W.desc': 'Mưa thực tế 12/08/2013 (phía Tây). Chỉ đọng nước nhẹ, chưa ảnh hưởng nhà dân.',
+    'scenario.BELLINGE_HIST_2021_E.title': 'Mưa vừa · 5 năm/lần (2021)',
+    'scenario.BELLINGE_HIST_2021_E.desc': 'Mưa thực tế 09/08/2021 (phía Đông). Ngập cục bộ vài điểm tới ~0.35 m.',
+    'scenario.BELLINGE_HIST_2012.title': 'Mưa lớn · 10 năm/lần (2012)',
+    'scenario.BELLINGE_HIST_2012.desc': 'Trận mưa thực tế 29/06/2012 toàn khu Bellinge (mốc chuẩn mô phỏng).',
+    'scenario.BELLINGE_STORM_25YR.title': 'Mưa thiết kế · 25 năm/lần',
+    'scenario.BELLINGE_STORM_25YR.desc': 'Mưa 2012 tăng 1.75×. Ngập nhiều điểm trũng tới ~0.5 m, bắt đầu ảnh hưởng nhà.',
+    'scenario.BELLINGE_STORM_100YR.title': 'Mưa cực đoan · 100 năm/lần',
+    'scenario.BELLINGE_STORM_100YR.desc': 'Mưa 2012 tăng 2.6×. Ngập rộng nhiều lưu vực, hàng chục công trình bị ngập.',
+    'scenario.BELLINGE_STORM_250YR.title': 'Mưa rất lớn · 250 năm/lần',
+    'scenario.BELLINGE_STORM_250YR.desc': 'Mưa 2012 tăng 3.4×. Ngập sâu tới ~0.8 m, hệ thống cống quá tải nặng.',
+    'scenario.BELLINGE_STORM_500YR.title': 'Siêu bão · 500 năm/lần',
+    'scenario.BELLINGE_STORM_500YR.desc': 'Mưa 2012 tăng 4.2×. Ngập lớn tới ~1.0 m, hơn 80 công trình bị ảnh hưởng.',
+    'scenario.BELLINGE_STORM_1000YR.title': 'Thảm họa · 1000 năm/lần',
+    'scenario.BELLINGE_STORM_1000YR.desc': 'Mưa 2012 tăng 5.2×. Kịch bản xấu nhất (~1.15 m), hơn 110 công trình ngập.',
 
     'map.loadingTitle': 'ĐANG KHỞI TẠO BẢN ĐỒ 3D CESIUM',
     'map.loadingDetail': 'Đang tải địa hình 2.5D TIN và OGC 3D Tiles',
@@ -424,4 +458,29 @@ export function setLang(lang) {
 
 export function toggleLang() {
   return setLang(currentLang === 'en' ? 'vi' : 'en');
+}
+
+export function getScenarioCopy(sc) {
+  const titleKey = `scenario.${sc.id}.title`;
+  const descKey = `scenario.${sc.id}.desc`;
+  const table = DICT[currentLang] || DICT.en;
+
+  const title = table[titleKey] || sc.name;
+  const desc = table[descKey] || sc.subtitle || sc.description || '';
+  const rpBadge = sc.return_period
+    ? t('scenario.rpBadge', { rp: sc.return_period })
+    : (sc.intensity ? `${sc.intensity}×` : '');
+
+  const rawTide = String(sc.tide_regime || '').trim();
+  const outfall = (!rawTide || rawTide === 'Free Outfall' || rawTide === 'FREE_OUTFALL')
+    ? t('scenario.freeOutfall')
+    : rawTide;
+
+  const steps = Number(sc.total_steps || 24);
+  const dt = Number(sc.dt_seconds || 0);
+  const duration = dt > 0
+    ? t('scenario.duration', { mins: Math.max(1, Math.round((steps * dt) / 60)), steps })
+    : t('scenario.stepsOnly', { steps });
+
+  return { title, desc, rpBadge, outfall, duration };
 }
