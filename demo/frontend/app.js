@@ -14,6 +14,7 @@ import { buildSlopeLayer, setSlopeVerticalScale } from './modules/slope.js';
 import { buildDrainageNetwork, applyPipeFlowState, applyNodeFlowState, setDrainageVerticalScale } from './modules/drainage.js';
 import { setupBuildingPicking, setPickingVerticalScale } from './modules/picking.js';
 import { stopPlayback } from './modules/timeline.js';
+import { t, applyTranslations } from './modules/i18n.js';
 
 import {
   setModeBadge,
@@ -22,6 +23,8 @@ import {
   updateTimelineUI,
   updateMetricsUI,
   updatePopupWaterDepth,
+  renderBuildingPopup,
+  renderDrainagePopup,
   renderWaterCellPopup,
   bindEventListeners,
 } from './modules/ui.js';
@@ -32,9 +35,13 @@ let stepRequestSeq = 0;
 let stepAbortController = null;
 let scenarioSwitchSeq = 0;
 let scenarioAbortController = null;
+let lastVerticalScale = DEFAULT_VERTICAL_SCALE;
+let lastMetricsPayload = null;
+let cachedScenarios = [];
 
 function applyVerticalExaggeration(scale = DEFAULT_VERTICAL_SCALE) {
   const zScale = Math.max(1, Number(scale) || 1);
+  lastVerticalScale = zScale;
   setTerrainVerticalScale(zScale);
   setTilesetVerticalScale(zScale);
   setWaterVerticalScale(zScale);
@@ -43,7 +50,7 @@ function applyVerticalExaggeration(scale = DEFAULT_VERTICAL_SCALE) {
   setPickingVerticalScale(zScale);
   const elevEl = $('elev-readout');
   if (elevEl) {
-    elevEl.textContent = `Ground Elev: -- m (DVR90) · Z×${zScale}`;
+    elevEl.textContent = t('map.elevReadout', { scale: zScale });
   }
 }
 
@@ -127,7 +134,7 @@ async function setStep(stepIndex) {
     const metrics = applyWaterState(state, appState.cellBuildingCount, waterLayerChecked);
 
     if (metrics) {
-      updateMetricsUI({
+      lastMetricsPayload = {
         maxDepth: state.stats?.max_depth ?? metrics.maxDepth,
         avgDepth: state.stats?.average_depth ?? 0.0,
         floodedArea: state.stats?.flooded_area_m2 ?? metrics.floodedArea,
@@ -142,7 +149,8 @@ async function setStep(stepIndex) {
         surchargedNodes: nodeData?.stats?.surcharged_nodes ?? 0,
         totalNodes: nodeData?.stats?.total_nodes ?? (appState.sceneData?.nodes?.length || 0),
         maxSurcharge: nodeData?.stats?.max_surcharge ?? 0.0,
-      });
+      };
+      updateMetricsUI(lastMetricsPayload);
     }
 
     // Synchronize popup depth if a building is selected
@@ -220,12 +228,55 @@ function setLoadingStatus(title, detail) {
   if (smallEl && detail) smallEl.textContent = detail;
 }
 
+function syncDynamicLanguageUI() {
+  const data = appState.sceneData;
+  if (data) {
+    setModeBadge(data.mode, data.notice);
+    $('map-subtitle').textContent = t('map.subtitle', {
+      w: fmt(data.extent.width),
+      h: fmt(data.extent.height),
+      mode: t(data.mode === 'database' ? 'map.modeDb' : 'map.modeDemo'),
+    });
+  }
+  const elevEl = $('elev-readout');
+  if (elevEl) {
+    elevEl.textContent = t('map.elevReadout', { scale: lastVerticalScale });
+  }
+  if (cachedScenarios.length) {
+    renderScenarioCards(cachedScenarios, switchScenario, appState.currentScenario?.id);
+  }
+  if (appState.currentTimesteps?.length) {
+    updateTimelineUI(appState.currentStepIndex, appState.currentTimesteps);
+  }
+  if (lastMetricsPayload) {
+    updateMetricsUI(lastMetricsPayload);
+  }
+  if (appState.selectedBuildingInfo) {
+    const info = appState.selectedBuildingInfo;
+    renderBuildingPopup(info);
+    const cellState = info.cell_id ? appState.currentCellStates.get(info.cell_id) : null;
+    updatePopupWaterDepth(
+      cellState ? cellState.depth : 0.0,
+      cellState ? cellState.water_surface_z : null,
+      appState.currentBuildingLosses.get(info.id),
+      info.base
+    );
+  } else if (appState.selectedPipeInfo) {
+    renderDrainagePopup(appState.selectedPipeInfo);
+  } else if (appState.selectedNodeInfo) {
+    renderDrainagePopup(appState.selectedNodeInfo);
+  } else if (appState.selectedWaterCellInfo) {
+    renderWaterCellPopup(appState.selectedWaterCellInfo);
+  }
+}
+
 /**
  * Bootstrap application
  */
 async function start() {
+  applyTranslations();
   try {
-    setLoadingStatus('CONNECTING TO POSTGIS & CESIUM GLOBE', 'Loading 2.5D TIN terrain, 3D buildings, and drainage network...');
+    setLoadingStatus(t('map.connectingTitle'), t('map.connectingDetail'));
 
     // Launch scene metadata fetch & Cesium WebGL globe creation concurrently
     const scenePromise = jsonRequest('/api/scene', { timeoutMs: 25000 });
@@ -236,10 +287,14 @@ async function start() {
 
     appState.setSceneData(data);
     setModeBadge(data.mode, data.notice);
-    $('map-subtitle').textContent = `Study Area ${fmt(data.extent.width)} × ${fmt(data.extent.height)} m · ${data.mode === 'database' ? 'PostGIS Database' : 'Synthetic Demo'}`;
+    $('map-subtitle').textContent = t('map.subtitle', {
+      w: fmt(data.extent.width),
+      h: fmt(data.extent.height),
+      mode: t(data.mode === 'database' ? 'map.modeDb' : 'map.modeDemo'),
+    });
     $('total-buildings').textContent = fmt((data.buildings || []).length);
 
-    setLoadingStatus('BUILDING 3D TERRAIN & INFRASTRUCTURE', 'Streaming OGC 3D Tiles and peak flood state...');
+    setLoadingStatus(t('map.buildingTitle'), t('map.buildingDetail'));
 
     // 1. Build Solid 3D Terrain Base (2.5D Adaptive TIN preferred), lazy Slope Layer & Dynamic Water Grid
     setPickingVerticalScale(DEFAULT_VERTICAL_SCALE);
@@ -265,6 +320,7 @@ async function start() {
     bindEventListeners({
       onStepChange: setStep,
       onVerticalScaleChange: applyVerticalExaggeration,
+      onLanguageChange: syncDynamicLanguageUI,
     });
 
     // 4. Scenarios Setup - Use embedded scenarios from /api/scene directly to skip redundant round-trip
@@ -280,6 +336,7 @@ async function start() {
       }
     }
 
+    cachedScenarios = scenariosList;
     if (scenariosList.length) {
       renderScenarioCards(scenariosList, switchScenario);
     }
@@ -302,12 +359,12 @@ async function start() {
     if (viewportLoading) {
       viewportLoading.replaceChildren();
       const info = document.createElement('div');
-      info.textContent = 'UNABLE TO INITIALIZE 3D MAP';
+      info.textContent = t('map.errorTitle');
       const help = document.createElement('small');
-      help.textContent = err?.message || 'Please check backend service or network connection.';
+      help.textContent = err?.message || t('map.errorFallback');
       viewportLoading.append(info, help);
     }
-    setModeBadge('demo', '3D map initialization failed. Please check the backend terminal.');
+    setModeBadge('demo', t('map.errorNotice'));
   }
 }
 

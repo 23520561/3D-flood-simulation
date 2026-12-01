@@ -186,6 +186,33 @@ input:focus-visible {
   border-color: rgba(245, 158, 11, 0.4);
 }
 
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-elevated);
+  padding: 5px 10px;
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.lang-toggle:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+
+.lang-opt.active {
+  color: var(--accent);
+}
+
+.lang-sep {
+  opacity: 0.45;
+}
+
 .live-dot,
 .footer-signal {
   width: 6px;

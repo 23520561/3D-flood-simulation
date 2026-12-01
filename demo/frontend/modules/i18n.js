@@ -1,0 +1,427 @@
+/**
+ * Lightweight Bilingual (EN / VI) Dictionary & DOM Translator
+ */
+const STORAGE_KEY = 'floodlab_lang';
+
+const DICT = {
+  en: {
+    'lang.toggleTitle': 'Switch language (EN / VI)',
+    'topbar.logoSub': 'URBAN FLOOD DIGITAL TWIN',
+    'topbar.studyArea': 'STUDY AREA <b>BELLINGE, ODENSE (EPSG:25832)</b>',
+    'topbar.tilesReady': 'OGC 3D TILES · READY',
+    'topbar.modeInit': 'INITIALIZING',
+    'topbar.modeDb': 'POSTGIS CONNECTED',
+    'topbar.modeDemo': 'DEMO MODE',
+
+    'sidebar.title': '3D Flood Simulation',
+    'sidebar.intro': 'Select a storm return period (T=2y to T=1000y). Automatically jumps to peak inundation to compare flood depth and structural damage.',
+    'sidebar.scenariosHeading': 'Storm & Flood Scenarios',
+    'sidebar.extrapBanner': '<strong>Illustrative Extrapolation:</strong> derived from <code>T=100y</code> terrain spreading (non-SWMM fallback); not for engineering design.',
+    'sidebar.loadingScenarios': 'Loading scenarios...',
+    'sidebar.timelineHeading': 'Timeline Playback',
+    'sidebar.stepCount': 'Step {cur} / {total}',
+    'sidebar.simTime': 'SIMULATION TIME',
+    'sidebar.start': 'Start',
+    'sidebar.peak': 'Peak',
+    'sidebar.end': 'End',
+    'sidebar.play': 'Play Simulation',
+    'sidebar.pause': 'Pause',
+    'sidebar.peakBtn': '⚡ Peak',
+    'sidebar.peakTitle': 'Jump to scenario peak flood step',
+    'sidebar.resetTitle': 'Reset to first timestep',
+    'sidebar.speedTitle': 'Cycle playback speed (0.5×, 1×, 2×, 4×)',
+    'sidebar.speedPrefix': 'Speed',
+
+    'sidebar.layersHeading': '3D Layers',
+    'sidebar.toggle': 'Toggle',
+    'layer.water': 'Flood Water Surface (Depth Ramp)',
+    'layer.buildings': '3D Buildings (Damage Styling)',
+    'layer.lod': 'CityGML LOD',
+    'layer.lodAuto': 'Auto',
+    'layer.drains': 'Drainage Network (Pipes & Manholes)',
+    'layer.terrain': '2.5D TIN Terrain (5m Contours)',
+    'layer.verticalZ': 'Vertical Z',
+    'layer.slope': 'Terrain Slope Gradient',
+    'sidebar.sourceNotice': 'Coupled 1D–2D PySWMM hydrodynamic simulation results from PostGIS (EPSG:25832 / DVR90).',
+
+    'scenario.extrapTag': 'EXTRAPOLATED',
+    'scenario.freeOutfall': 'Free Outfall',
+    'scenario.steps': '{count} steps',
+    'scenario.extrapHint': 'Illustrative terrain spreading fallback (non-SWMM).',
+    'scenario.boundary': 'Boundary',
+
+    'map.loadingTitle': 'INITIALIZING CESIUM 3D GLOBE',
+    'map.loadingDetail': 'Loading 2.5D TIN terrain and OGC 3D Tiles',
+    'map.connectingTitle': 'CONNECTING TO POSTGIS & CESIUM GLOBE',
+    'map.connectingDetail': 'Loading 2.5D TIN terrain, 3D buildings, and drainage network...',
+    'map.buildingTitle': 'BUILDING 3D TERRAIN & INFRASTRUCTURE',
+    'map.buildingDetail': 'Streaming OGC 3D Tiles and peak flood state...',
+    'map.errorTitle': 'UNABLE TO INITIALIZE 3D MAP',
+    'map.errorFallback': 'Please check backend service or network connection.',
+    'map.errorNotice': '3D map initialization failed. Please check the backend terminal.',
+    'map.titleHtml': 'Urban Inundation <span>Explorer</span>',
+    'map.subtitleLoading': 'Study Area · Loading...',
+    'map.subtitle': 'Study Area {w} × {h} m · {mode}',
+    'map.modeDb': 'PostGIS Database',
+    'map.modeDemo': 'Synthetic Demo',
+    'map.viewTag': 'PERSPECTIVE <b>3D</b>',
+    'map.zoomIn': 'Zoom in',
+    'map.zoomOut': 'Zoom out',
+    'map.resetCam': 'Reset camera view',
+    'map.hintHtml': '<span class="hint-icon">⌘</span> Drag to rotate <span class="hint-sep">·</span> Scroll to zoom <span class="hint-sep">·</span> Click Building / Water / Pipe for details',
+    'map.elevReadout': 'Ground Elev: -- m (DVR90) · Z×{scale}',
+
+    'legend.slopeTitle': 'TERRAIN SLOPE',
+    'legend.flat': '0.0° (Flat)',
+    'legend.title': '3D COLOR LEGEND',
+    'legend.collapse': 'Collapse',
+    'legend.expand': 'Expand',
+    'legend.waterTitle': 'Flood Water Depth (0.05 m → ≥ 4.5 m)',
+    'legend.waterNote': 'Cyan: shallow · Blue: deep · Violet → Crimson: severe. Click water surface to inspect exact depth.',
+    'legend.elevTitle': 'Ground Elevation (DVR90)',
+    'legend.contours': '5 m Contours',
+    'legend.valleyRidge': 'Valley → Ridge',
+    'legend.bldgTitle': '3D Building Damage Tiers',
+    'legend.bldgSafe': 'Cream / Slate: Safe (Unflooded)',
+    'legend.bldgYellow': '<b>Yellow</b>: Slight (1–20% damage)',
+    'legend.bldgOrange': '<b>Orange</b>: Moderate (20–50% damage)',
+    'legend.bldgRed': '<b>Red</b>: Severe (&gt; 50% damage)',
+    'legend.drainTitle': 'Subsurface Drainage Network',
+    'legend.pipeOk': 'Green Pipe: Normal (&lt; 75% load)',
+    'legend.pipeWarn': 'Amber Pipe: Near Full (75–94% fill / 75–99% load)',
+    'legend.pipeBackwater': 'Crimson Pipe: Full Backwater (≥ 95% fill)',
+    'legend.pipeFull': 'Red Pipe (Thick): Flow Surcharged (≥ 100% load)',
+    'legend.nodeOk': 'Pink Shaft: Normal Manhole',
+    'legend.nodeSpill': 'Red Enlarged Shaft: Surcharging / Spilling',
+
+    'metrics.title': 'Flood Metrics',
+    'metrics.sub': 'Current timestep',
+    'metrics.waterDepth': 'WATER DEPTH',
+    'metrics.maxAvgHtml': 'Max: <span id="max-depth-sub">{max}</span>m · Avg: <span id="avg-depth-sub">{avg}</span>m',
+    'metrics.floodedArea': 'FLOODED AREA',
+    'metrics.depthThreshold': 'Depth threshold ≥ 0.10 m',
+    'metrics.affectedBldgs': 'AFFECTED BUILDINGS',
+    'metrics.criticalHtml': 'Critical at risk: <b id="critical-facilities">{count}</b>',
+    'metrics.surchargedPipes': 'SURCHARGED PIPES',
+    'metrics.maxLoadHtml': 'Max load: <span id="max-pipe-load">{load}</span>%<span id="pipe-breakdown"></span>',
+    'metrics.surchargedNodes': 'SURCHARGED MANHOLES',
+    'metrics.maxSpillHtml': 'Max spill: <span id="max-manhole-spill">{spill}</span>m',
+    'metrics.dataSource': 'DATA SOURCE',
+    'metrics.checking': 'Checking...',
+    'metrics.noData': 'No data',
+    'metrics.sourceDb': 'PostGIS · Database',
+    'metrics.sourceDemo': 'Synthetic Demo',
+    'metrics.statePostgis': 'PostGIS · SWMM Coupled',
+    'metrics.stateExtrap': 'Illustrative Extrapolation',
+    'metrics.stateSynth': 'Synthetic 24-step',
+
+    'popup.close': 'Close',
+    'popup.bldgTitle': 'STRUCTURE DETAILS',
+    'popup.usage': 'Usage',
+    'popup.height': 'Height',
+    'popup.roofForm': 'Roof Form',
+    'popup.baseElev': 'Base Elevation',
+    'popup.gridCell': 'Grid Cell',
+    'popup.unassigned': 'Unassigned',
+    'popup.cellWaterDepth': 'Cell Water Depth',
+    'popup.wse': 'Water Surface Elev (DVR90)',
+    'popup.groundDry': 'Ground Dry',
+    'popup.structuralDamage': 'STRUCTURAL DAMAGE',
+    'popup.submerged': 'Submerged',
+    'popup.riskSafe': 'SAFE',
+    'popup.riskSlight': 'SLIGHT (YELLOW)',
+    'popup.riskModerate': 'MODERATE (ORANGE)',
+    'popup.riskSevere': 'SEVERE (RED)',
+
+    'popup.waterTitle': 'FLOOD DEPTH PROBE',
+    'popup.gridCellPrefix': 'Grid Cell',
+    'popup.groundElev': 'Ground Elevation',
+    'popup.wseShort': 'Water Surface Elev',
+    'popup.pointFloodDepth': 'Point Flood Depth',
+    'popup.inundationSeverity': 'INUNDATION SEVERITY',
+    'popup.sevShallow': 'Shallow',
+    'popup.sevModerate': 'Moderate',
+    'popup.sevDeep': 'Deep',
+    'popup.sevVeryDeep': 'Very Deep (First-Floor)',
+    'popup.sevCatastrophic': 'Catastrophic',
+
+    'popup.pipeTitle': 'DRAINAGE CONDUIT (PIPE)',
+    'popup.nodeTitle': 'MANHOLE / DRAINAGE INLET',
+    'popup.crossSection': 'Cross-Section',
+    'popup.length': 'Length',
+    'popup.manningN': 'Manning n',
+    'popup.flowVelocity': 'Flow Velocity',
+    'popup.dischargeFlow': 'Discharge Flow',
+    'popup.pipeWaterDepth': 'Pipe Water Depth',
+    'popup.ofDiameter': 'of diameter',
+    'popup.flowLoad': 'FLOW LOAD (Q/Qfull)',
+    'popup.crossSectionFill': 'CROSS-SECTION FILL',
+    'popup.status': 'Status',
+    'popup.pipeNormal': 'NORMAL',
+    'popup.pipeNearFull': 'NEAR FULL (AMBER)',
+    'popup.pipeBackwater': 'FULL BACKWATER (CRIMSON)',
+    'popup.pipeSurcharged': 'FLOW SURCHARGED (RED)',
+    'popup.modeFree': 'FREE FLOW',
+    'popup.modeHigh': 'HIGH LOAD',
+    'popup.modeRisk': 'SURCHARGE RISK',
+    'popup.modeOver': 'OVER CAPACITY',
+    'popup.nodeType': 'Node Type',
+    'popup.groundRim': 'Ground Rim (DVR90)',
+    'popup.invertBase': 'Invert Base',
+    'popup.shaftDrop': 'Shaft Drop',
+    'popup.underground': 'm underground',
+    'popup.piezoHead': 'Piezometric Head',
+    'popup.surfaceSpill': 'Surface Spill',
+    'popup.contained': 'Contained',
+    'popup.inflowCapture': 'Inflow Capture',
+    'popup.surchargePressure': 'SURCHARGE PRESSURE',
+    'popup.overflowing': 'OVERFLOWING (RED)',
+    'popup.rimStatus': 'Rim Status',
+    'popup.rimExceeding': 'WATER EXCEEDING RIM',
+    'popup.rimSubsurface': 'SUBSURFACE HEAD',
+  },
+  vi: {
+    'lang.toggleTitle': 'Chuyển ngôn ngữ (EN / VI)',
+    'topbar.logoSub': 'BẢN SAO SỐ NGẬP LỤT ĐÔ THỊ',
+    'topbar.studyArea': 'KHU VỰC NGHIÊN CỨU <b>BELLINGE, ODENSE (EPSG:25832)</b>',
+    'topbar.tilesReady': 'OGC 3D TILES · SẴN SÀNG',
+    'topbar.modeInit': 'ĐANG KHỞI TẠO',
+    'topbar.modeDb': 'ĐÃ KẾT NỐI POSTGIS',
+    'topbar.modeDemo': 'CHẾ ĐỘ DEMO',
+
+    'sidebar.title': 'Mô phỏng Ngập lụt 3D',
+    'sidebar.intro': 'Chọn chu kỳ lặp trận mưa (T=2y đến T=1000y). Hệ thống tự động nhảy tới đỉnh ngập để so sánh độ sâu và thiệt hại công trình.',
+    'sidebar.scenariosHeading': 'Kịch bản Mưa & Ngập',
+    'sidebar.extrapBanner': '<strong>Ngoại suy minh họa:</strong> suy diễn lan truyền địa hình từ <code>T=100y</code> (không chạy SWMM); không dùng cho thiết kế kỹ thuật.',
+    'sidebar.loadingScenarios': 'Đang tải kịch bản...',
+    'sidebar.timelineHeading': 'Điều khiển Thời gian',
+    'sidebar.stepCount': 'Bước {cur} / {total}',
+    'sidebar.simTime': 'THỜI GIAN MÔ PHỎNG',
+    'sidebar.start': 'Đầu',
+    'sidebar.peak': 'Đỉnh',
+    'sidebar.end': 'Cuối',
+    'sidebar.play': 'Chạy mô phỏng',
+    'sidebar.pause': 'Tạm dừng',
+    'sidebar.peakBtn': '⚡ Đỉnh ngập',
+    'sidebar.peakTitle': 'Nhảy tới bước đỉnh ngập của kịch bản',
+    'sidebar.resetTitle': 'Quay về bước thời gian đầu tiên',
+    'sidebar.speedTitle': 'Đổi tốc độ phát (0.5×, 1×, 2×, 4×)',
+    'sidebar.speedPrefix': 'Tốc độ',
+
+    'sidebar.layersHeading': 'Các lớp 3D',
+    'sidebar.toggle': 'Bật/tắt',
+    'layer.water': 'Mặt nước ngập (Thang độ sâu)',
+    'layer.buildings': 'Công trình 3D (Màu thiệt hại)',
+    'layer.lod': 'CityGML LOD',
+    'layer.lodAuto': 'Tự động',
+    'layer.drains': 'Mạng thoát nước (Cống & Hố ga)',
+    'layer.terrain': 'Địa hình 2.5D TIN (Đồng mức 5m)',
+    'layer.verticalZ': 'Phóng đại Z',
+    'layer.slope': 'Độ dốc địa hình',
+    'sidebar.sourceNotice': 'Kết quả mô phỏng thủy lực 1D–2D PySWMM từ PostGIS (EPSG:25832 / DVR90).',
+
+    'scenario.extrapTag': 'NGOẠI SUY',
+    'scenario.freeOutfall': 'Xả tự do',
+    'scenario.steps': '{count} bước',
+    'scenario.extrapHint': 'Ngoại suy lan truyền địa hình minh họa (không qua SWMM).',
+    'scenario.boundary': 'Biên hạ lưu',
+
+    'map.loadingTitle': 'ĐANG KHỞI TẠO BẢN ĐỒ 3D CESIUM',
+    'map.loadingDetail': 'Đang tải địa hình 2.5D TIN và OGC 3D Tiles',
+    'map.connectingTitle': 'ĐANG KẾT NỐI POSTGIS & CESIUM',
+    'map.connectingDetail': 'Đang tải địa hình 2.5D TIN, công trình 3D và mạng thoát nước...',
+    'map.buildingTitle': 'ĐANG DỰNG ĐỊA HÌNH 3D & HẠ TẦNG',
+    'map.buildingDetail': 'Đang truyền OGC 3D Tiles và trạng thái đỉnh ngập...',
+    'map.errorTitle': 'KHÔNG THỂ KHỞI TẠO BẢN ĐỒ 3D',
+    'map.errorFallback': 'Vui lòng kiểm tra backend hoặc kết nối mạng.',
+    'map.errorNotice': 'Khởi tạo bản đồ 3D thất bại. Vui lòng kiểm tra terminal backend.',
+    'map.titleHtml': 'Khám phá Ngập lụt <span>Đô thị</span>',
+    'map.subtitleLoading': 'Khu vực nghiên cứu · Đang tải...',
+    'map.subtitle': 'Khu vực {w} × {h} m · {mode}',
+    'map.modeDb': 'CSDL PostGIS',
+    'map.modeDemo': 'Dữ liệu Demo',
+    'map.viewTag': 'PHỐI CẢNH <b>3D</b>',
+    'map.zoomIn': 'Phóng to',
+    'map.zoomOut': 'Thu nhỏ',
+    'map.resetCam': 'Đặt lại góc nhìn',
+    'map.hintHtml': '<span class="hint-icon">⌘</span> Kéo để xoay <span class="hint-sep">·</span> Cuộn để thu phóng <span class="hint-sep">·</span> Nhấp Công trình / Nước / Cống để xem chi tiết',
+    'map.elevReadout': 'Cao độ nền: -- m (DVR90) · Z×{scale}',
+
+    'legend.slopeTitle': 'ĐỘ DỐC ĐỊA HÌNH',
+    'legend.flat': '0.0° (Bằng phẳng)',
+    'legend.title': 'CHÚ GIẢI MÀU 3D',
+    'legend.collapse': 'Thu gọn',
+    'legend.expand': 'Mở rộng',
+    'legend.waterTitle': 'Độ sâu ngập (0.05 m → ≥ 4.5 m)',
+    'legend.waterNote': 'Xanh ngọc: nông · Xanh dương: sâu · Tím → Đỏ thẫm: nghiêm trọng. Nhấp mặt nước để xem độ sâu chính xác.',
+    'legend.elevTitle': 'Cao độ địa hình (DVR90)',
+    'legend.contours': 'Đồng mức 5 m',
+    'legend.valleyRidge': 'Thung lũng → Đỉnh đồi',
+    'legend.bldgTitle': 'Mức thiệt hại Công trình 3D',
+    'legend.bldgSafe': 'Kem / Xám: An toàn (Không ngập)',
+    'legend.bldgYellow': '<b>Vàng</b>: Nhẹ (1–20% thiệt hại)',
+    'legend.bldgOrange': '<b>Cam</b>: Trung bình (20–50% thiệt hại)',
+    'legend.bldgRed': '<b>Đỏ</b>: Nặng (&gt; 50% thiệt hại)',
+    'legend.drainTitle': 'Mạng lưới Thoát nước ngầm',
+    'legend.pipeOk': 'Cống xanh lá: Bình thường (&lt; 75% tải)',
+    'legend.pipeWarn': 'Cống vàng hổ phách: Gần đầy (75–94% đầy / 75–99% tải)',
+    'legend.pipeBackwater': 'Cống đỏ thẫm: Đầy dềnh ngược (≥ 95% đầy)',
+    'legend.pipeFull': 'Cống đỏ (Dày): Quá tải dòng chảy (≥ 100% tải)',
+    'legend.nodeOk': 'Giếng hồng: Hố ga bình thường',
+    'legend.nodeSpill': 'Giếng đỏ lớn: Quá tải / Tràn mặt',
+
+    'metrics.title': 'Chỉ số Ngập lụt',
+    'metrics.sub': 'Bước thời gian hiện tại',
+    'metrics.waterDepth': 'ĐỘ SÂU NƯỚC',
+    'metrics.maxAvgHtml': 'Tối đa: <span id="max-depth-sub">{max}</span>m · TB: <span id="avg-depth-sub">{avg}</span>m',
+    'metrics.floodedArea': 'DIỆN TÍCH NGẬP',
+    'metrics.depthThreshold': 'Ngưỡng độ sâu ≥ 0.10 m',
+    'metrics.affectedBldgs': 'CÔNG TRÌNH ẢNH HƯỞNG',
+    'metrics.criticalHtml': 'Nguy cơ cao: <b id="critical-facilities">{count}</b>',
+    'metrics.surchargedPipes': 'CỐNG QUÁ TẢI',
+    'metrics.maxLoadHtml': 'Tải tối đa: <span id="max-pipe-load">{load}</span>%<span id="pipe-breakdown"></span>',
+    'metrics.surchargedNodes': 'HỐ GA TRÀN',
+    'metrics.maxSpillHtml': 'Tràn tối đa: <span id="max-manhole-spill">{spill}</span>m',
+    'metrics.dataSource': 'NGUỒN DỮ LIỆU',
+    'metrics.checking': 'Đang kiểm tra...',
+    'metrics.noData': 'Chưa có dữ liệu',
+    'metrics.sourceDb': 'PostGIS · CSDL thật',
+    'metrics.sourceDemo': 'Demo giả lập',
+    'metrics.statePostgis': 'PostGIS · Kết hợp SWMM',
+    'metrics.stateExtrap': 'Ngoại suy minh họa',
+    'metrics.stateSynth': 'Giả lập 24 bước',
+
+    'popup.close': 'Đóng',
+    'popup.bldgTitle': 'CHI TIẾT CÔNG TRÌNH',
+    'popup.usage': 'Công năng',
+    'popup.height': 'Chiều cao',
+    'popup.roofForm': 'Kiểu mái',
+    'popup.baseElev': 'Cao độ nền',
+    'popup.gridCell': 'Ô lưới',
+    'popup.unassigned': 'Chưa gán',
+    'popup.cellWaterDepth': 'Độ sâu nước tại ô',
+    'popup.wse': 'Mực nước (DVR90)',
+    'popup.groundDry': 'Nền khô',
+    'popup.structuralDamage': 'THIỆT HẠI KẾT CẤU',
+    'popup.submerged': 'Ngập',
+    'popup.riskSafe': 'AN TOÀN',
+    'popup.riskSlight': 'NHẸ (VÀNG)',
+    'popup.riskModerate': 'TRUNG BÌNH (CAM)',
+    'popup.riskSevere': 'NẶNG (ĐỎ)',
+
+    'popup.waterTitle': 'ĐO ĐỘ SÂU NGẬP',
+    'popup.gridCellPrefix': 'Ô lưới',
+    'popup.groundElev': 'Cao độ nền',
+    'popup.wseShort': 'Mực nước',
+    'popup.pointFloodDepth': 'Độ sâu ngập tại điểm',
+    'popup.inundationSeverity': 'MỨC ĐỘ NGẬP',
+    'popup.sevShallow': 'Nông',
+    'popup.sevModerate': 'Trung bình',
+    'popup.sevDeep': 'Sâu',
+    'popup.sevVeryDeep': 'Rất sâu (Ngập tầng 1)',
+    'popup.sevCatastrophic': 'Thảm họa',
+
+    'popup.pipeTitle': 'ĐƯỜNG CỐNG THOÁT NƯỚC',
+    'popup.nodeTitle': 'HỐ GA / CỬA THU NƯỚC',
+    'popup.crossSection': 'Mặt cắt',
+    'popup.length': 'Chiều dài',
+    'popup.manningN': 'Hệ số nhám Manning n',
+    'popup.flowVelocity': 'Vận tốc dòng chảy',
+    'popup.dischargeFlow': 'Lưu lượng xả',
+    'popup.pipeWaterDepth': 'Độ sâu nước trong cống',
+    'popup.ofDiameter': 'đường kính',
+    'popup.flowLoad': 'TẢI DÒNG CHẢY (Q/Qfull)',
+    'popup.crossSectionFill': 'ĐỘ ĐẦY MẶT CẮT',
+    'popup.status': 'Trạng thái',
+    'popup.pipeNormal': 'BÌNH THƯỜNG',
+    'popup.pipeNearFull': 'GẦN ĐẦY (HỔ PHÁCH)',
+    'popup.pipeBackwater': 'ĐẦY DỀNH NGƯỢC (ĐỎ THẪM)',
+    'popup.pipeSurcharged': 'QUÁ TẢI DÒNG CHẢY (ĐỎ)',
+    'popup.modeFree': 'CHẢY TỰ DO',
+    'popup.modeHigh': 'TẢI CAO',
+    'popup.modeRisk': 'NGUY CƠ TRÀN',
+    'popup.modeOver': 'VƯỢT CÔNG SUẤT',
+    'popup.nodeType': 'Loại hố ga',
+    'popup.groundRim': 'Cao độ miệng (DVR90)',
+    'popup.invertBase': 'Cao độ đáy',
+    'popup.shaftDrop': 'Chiều sâu giếng',
+    'popup.underground': 'm dưới đất',
+    'popup.piezoHead': 'Cột nước áp lực',
+    'popup.surfaceSpill': 'Tràn mặt đất',
+    'popup.contained': 'Nằm trong cống',
+    'popup.inflowCapture': 'Lưu lượng thu vào',
+    'popup.surchargePressure': 'ÁP LỰC QUÁ TẢI',
+    'popup.overflowing': 'ĐANG TRÀN (ĐỎ)',
+    'popup.rimStatus': 'Trạng thái miệng ga',
+    'popup.rimExceeding': 'NƯỚC VƯỢT MIỆNG GA',
+    'popup.rimSubsurface': 'MỰC NƯỚC NGẦM',
+  },
+};
+
+function readSavedLang() {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === 'vi' || saved === 'en') return saved;
+    }
+  } catch {
+    // Ignore storage access errors in restricted environments
+  }
+  return 'en';
+}
+
+let currentLang = readSavedLang();
+
+export function getLang() {
+  return currentLang;
+}
+
+export function t(key, vars = null) {
+  const table = DICT[currentLang] || DICT.en;
+  let text = table[key] ?? DICT.en[key] ?? key;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) {
+      text = text.replaceAll(`{${k}}`, String(v));
+    }
+  }
+  return text;
+}
+
+export function applyTranslations(root = typeof document !== 'undefined' ? document : null) {
+  if (!root) return;
+  if (typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.lang = currentLang;
+  }
+  root.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  root.querySelectorAll('[data-i18n-html]').forEach((el) => {
+    el.innerHTML = t(el.dataset.i18nHtml);
+  });
+  root.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    el.setAttribute('title', t(el.dataset.i18nTitle));
+  });
+  root.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+    el.setAttribute('aria-label', t(el.dataset.i18nAria));
+  });
+  root.querySelectorAll('[data-lang-opt]').forEach((el) => {
+    el.classList.toggle('active', el.dataset.langOpt === currentLang);
+  });
+}
+
+export function setLang(lang) {
+  currentLang = lang === 'vi' ? 'vi' : 'en';
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(STORAGE_KEY, currentLang);
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  applyTranslations();
+  return currentLang;
+}
+
+export function toggleLang() {
+  return setLang(currentLang === 'en' ? 'vi' : 'en');
+}

@@ -11,6 +11,7 @@ import { setSlopeVisibility } from './slope.js';
 import { setDrainageVisibility } from './drainage.js';
 import { clearSelection } from './picking.js';
 import { togglePlayback, stopPlayback, cyclePlaybackSpeed } from './timeline.js';
+import { t, getLang, toggleLang } from './i18n.js';
 
 export function setModeBadge(mode, message) {
   const pill = $('mode-pill');
@@ -20,9 +21,9 @@ export function setModeBadge(mode, message) {
   const dot = document.createElement('span');
   dot.className = 'live-dot';
   pill.appendChild(dot);
-  pill.appendChild(document.createTextNode(mode === 'database' ? 'POSTGIS CONNECTED' : 'DEMO MODE'));
-  $('source-notice').textContent = message;
-  $('source-label').textContent = mode === 'database' ? 'PostGIS · Database' : 'Synthetic Demo';
+  pill.appendChild(document.createTextNode(t(mode === 'database' ? 'topbar.modeDb' : 'topbar.modeDemo')));
+  $('source-notice').textContent = message || t('sidebar.sourceNotice');
+  $('source-label').textContent = t(mode === 'database' ? 'metrics.sourceDb' : 'metrics.sourceDemo');
 }
 
 export function updateExtrapolationBanner(scenario) {
@@ -31,15 +32,16 @@ export function updateExtrapolationBanner(scenario) {
   banner.hidden = !scenario?.is_extrapolated;
 }
 
-export function renderScenarioCards(scenarios, onSelectScenario) {
+export function renderScenarioCards(scenarios, onSelectScenario, activeScenarioId = null) {
   const container = $('scenario-list');
   if (!container) return;
   container.innerHTML = '';
+  const selectedId = activeScenarioId || scenarios[0]?.id;
 
-  scenarios.forEach((sc, idx) => {
+  scenarios.forEach((sc) => {
     const card = document.createElement('button');
     card.type = 'button';
-    card.className = 'scenario-card' + (idx === 0 ? ' active' : '');
+    card.className = 'scenario-card' + (sc.id === selectedId ? ' active' : '');
     card.dataset.id = sc.id;
 
     let severityClass = 'sc-rp-low';
@@ -57,11 +59,11 @@ export function renderScenarioCards(scenarios, onSelectScenario) {
       ? `<span class="sc-badge ${severityClass}">T=${escapeHtml(sc.return_period)}y</span>`
       : (sc.intensity ? `<span class="sc-badge ${severityClass}">${escapeHtml(sc.intensity)}×</span>` : '');
 
-    const extrapTag = sc.is_extrapolated ? `<span class="sc-tag-extrap">EXTRAPOLATED</span>` : '';
-    const tideInfo = sc.tide_regime || (sc.tide ? `+${sc.tide}m` : 'Free Outfall');
-    const stepsCount = sc.total_steps ? `${sc.total_steps} steps` : '24 steps';
+    const extrapTag = sc.is_extrapolated ? `<span class="sc-tag-extrap">${escapeHtml(t('scenario.extrapTag'))}</span>` : '';
+    const tideInfo = sc.tide_regime || (sc.tide ? `+${sc.tide}m` : t('scenario.freeOutfall'));
+    const stepsCount = t('scenario.steps', { count: sc.total_steps || 24 });
     const extrapHint = sc.is_extrapolated
-      ? `<div class="sc-disclaimer">Illustrative terrain spreading fallback (non-SWMM).</div>`
+      ? `<div class="sc-disclaimer">${escapeHtml(t('scenario.extrapHint'))}</div>`
       : '';
 
     card.innerHTML = `
@@ -72,7 +74,7 @@ export function renderScenarioCards(scenarios, onSelectScenario) {
       <div class="sc-sub">${escapeHtml(sc.subtitle || sc.description || '')}</div>
       ${extrapHint}
       <div class="sc-param">
-        <span>Boundary: <b>${escapeHtml(tideInfo)}</b></span>
+        <span>${escapeHtml(t('scenario.boundary'))}: <b>${escapeHtml(tideInfo)}</b></span>
         <span class="sc-param-sep">·</span>
         <span>${escapeHtml(stepsCount)}</span>
         <div class="radio-ring"></div>
@@ -96,7 +98,10 @@ export function updateTimelineUI(stepIndex, timesteps) {
   if (timeline) timeline.value = stepIndex;
 
   const totalSteps = timesteps?.length ? timesteps.length - 1 : 24;
-  $('step-count').textContent = `Step ${String(stepIndex + 1).padStart(2, '0')} / ${String(totalSteps + 1).padStart(2, '0')}`;
+  $('step-count').textContent = t('sidebar.stepCount', {
+    cur: String(stepIndex + 1).padStart(2, '0'),
+    total: String(totalSteps + 1).padStart(2, '0'),
+  });
 
   const ts = timesteps?.[stepIndex];
   if (ts?.sim_time) {
@@ -147,11 +152,11 @@ export function updateMetricsUI({
     critEl.style.color = (criticalFacilities || 0) > 0 ? '#f87171' : '#86efac';
   }
 
-  let stateText = 'Synthetic 24-step';
+  let stateText = t('metrics.stateSynth');
   if (source === 'postgis') {
-    stateText = 'PostGIS · SWMM Coupled';
+    stateText = t('metrics.statePostgis');
   } else if (source === 'postgis-extrapolated') {
-    stateText = 'Illustrative Extrapolation';
+    stateText = t('metrics.stateExtrap');
   }
   $('state-label').textContent = stateText;
 
@@ -222,7 +227,7 @@ export function updatePopupWaterDepth(depth = 0.0, waterSurfaceZ = null, lossInf
       wseEl.textContent = `+${fmt(effectiveWse, 2)} m`;
       wseEl.style.color = '#93c5fd';
     } else {
-      wseEl.textContent = 'Ground Dry';
+      wseEl.textContent = t('popup.groundDry');
       wseEl.style.color = '#9fb3c8';
     }
   }
@@ -238,17 +243,17 @@ export function updatePopupWaterDepth(depth = 0.0, waterSurfaceZ = null, lossInf
   if (submergedEl) submergedEl.textContent = `${fmt(submergedDepth, 2)} m`;
 
   let barColor = '#34d399';
-  let riskText = 'SAFE';
+  let riskText = t('popup.riskSafe');
 
   if (damageIndex > 0.5) {
     barColor = '#ef4444';
-    riskText = 'SEVERE (RED)';
+    riskText = t('popup.riskSevere');
   } else if (damageIndex > 0.2) {
     barColor = '#f97316';
-    riskText = 'MODERATE (ORANGE)';
+    riskText = t('popup.riskModerate');
   } else if (damageIndex > 0.05 || submergedDepth > 0) {
     barColor = '#eab308';
-    riskText = 'SLIGHT (YELLOW)';
+    riskText = t('popup.riskSlight');
   }
 
   if (damageBarEl) {
@@ -273,37 +278,37 @@ export function renderWaterCellPopup(info) {
 
   const eyebrowEl = popup.querySelector('.popup-eyebrow');
   if (eyebrowEl) {
-    eyebrowEl.textContent = 'FLOOD DEPTH PROBE';
+    eyebrowEl.textContent = t('popup.waterTitle');
     eyebrowEl.style.color = '#38bdf8';
   }
 
   const depth = Number(info.depth || 0);
-  let levelLabel = 'Shallow';
+  let levelLabel = t('popup.sevShallow');
   let levelColor = '#38bdf8';
   if (depth >= 2.2) {
-    levelLabel = 'Catastrophic';
+    levelLabel = t('popup.sevCatastrophic');
     levelColor = '#fb7185';
   } else if (depth >= 1.2) {
-    levelLabel = 'Very Deep (First-Floor)';
+    levelLabel = t('popup.sevVeryDeep');
     levelColor = '#e879f9';
   } else if (depth >= 0.6) {
-    levelLabel = 'Deep';
+    levelLabel = t('popup.sevDeep');
     levelColor = '#60a5fa';
   } else if (depth >= 0.25) {
-    levelLabel = 'Moderate';
+    levelLabel = t('popup.sevModerate');
     levelColor = '#38bdf8';
   }
 
-  $('popup-id').textContent = `Grid Cell ${info.cell_id}`;
+  $('popup-id').textContent = `${t('popup.gridCellPrefix')} ${info.cell_id}`;
   $('popup-meta').innerHTML = `
-    Ground Elevation: <b>+${fmt(info.groundAlt, 2)} m</b><br>
-    Water Surface Elev: <b>${info.waterSurfaceZ !== null ? '+' + fmt(info.waterSurfaceZ, 2) + ' m' : '--'}</b>
+    ${escapeHtml(t('popup.groundElev'))}: <b>+${fmt(info.groundAlt, 2)} m</b><br>
+    ${escapeHtml(t('popup.wseShort'))}: <b>${info.waterSurfaceZ !== null ? '+' + fmt(info.waterSurfaceZ, 2) + ' m' : '--'}</b>
   `;
 
   const depthWrap = popup.querySelector('.popup-depth');
   if (depthWrap) {
     depthWrap.innerHTML = `
-      <div>Point Flood Depth: <b id="popup-depth" style="color:${levelColor};">${fmt(depth, 2)} m</b></div>
+      <div>${escapeHtml(t('popup.pointFloodDepth'))}: <b id="popup-depth" style="color:${levelColor};">${fmt(depth, 2)} m</b></div>
     `;
   }
 
@@ -312,7 +317,7 @@ export function renderWaterCellPopup(info) {
     const pct = Math.min(100, Math.round((depth / 4.5) * 100));
     damageSec.innerHTML = `
       <div class="popup-bar-head">
-        <span>INUNDATION SEVERITY</span>
+        <span>${escapeHtml(t('popup.inundationSeverity'))}</span>
         <b style="color:${levelColor};">${escapeHtml(levelLabel)}</b>
       </div>
       <div class="popup-bar-track">
@@ -336,7 +341,7 @@ export function renderDrainagePopup(info) {
   const isPipe = info.type === 'PIPE';
   const eyebrowEl = popup.querySelector('.popup-eyebrow');
   if (eyebrowEl) {
-    eyebrowEl.textContent = isPipe ? 'DRAINAGE CONDUIT (PIPE)' : 'MANHOLE / DRAINAGE INLET';
+    eyebrowEl.textContent = t(isPipe ? 'popup.pipeTitle' : 'popup.nodeTitle');
     eyebrowEl.style.color = isPipe ? '#4ade80' : '#fb7185';
   }
 
@@ -353,59 +358,59 @@ export function renderDrainagePopup(info) {
     const dimLabel = info.width && info.width > 0
       ? `${fmt(info.diameter, 2)} × ${fmt(info.width, 2)} m`
       : `Ø ${fmt(info.diameter, 2)} m`;
-    const roughHtml = info.roughness_n ? `<br>Manning n: <b>${fmt(info.roughness_n, 3)}</b>` : '';
+    const roughHtml = info.roughness_n ? `<br>${escapeHtml(t('popup.manningN'))}: <b>${fmt(info.roughness_n, 3)}</b>` : '';
     $('popup-meta').innerHTML = `
-      Cross-Section: <b>${escapeHtml(info.shape)} (${escapeHtml(dimLabel)})</b><br>
-      Length: <b>${fmt(info.length, 1)} m</b>${roughHtml}<br>
-      Flow Velocity: <b>${fmt(info.velocity, 2)} m/s</b>
+      ${escapeHtml(t('popup.crossSection'))}: <b>${escapeHtml(info.shape)} (${escapeHtml(dimLabel)})</b><br>
+      ${escapeHtml(t('popup.length'))}: <b>${fmt(info.length, 1)} m</b>${roughHtml}<br>
+      ${escapeHtml(t('popup.flowVelocity'))}: <b>${fmt(info.velocity, 2)} m/s</b>
     `;
 
     const depthWrap = popup.querySelector('.popup-depth');
     if (depthWrap) {
       depthWrap.innerHTML = `
-        <div>Discharge Flow: <b id="popup-depth" style="color:#38bdf8;">${fmt(info.flowRate, 3)} m³/s</b></div>
-        <div class="popup-sub-line">Pipe Water Depth: <b>${fmt(info.depth, 2)} m</b> (${escapeHtml(fillPct)}% of diameter)</div>
+        <div>${escapeHtml(t('popup.dischargeFlow'))}: <b id="popup-depth" style="color:#38bdf8;">${fmt(info.flowRate, 3)} m³/s</b></div>
+        <div class="popup-sub-line">${escapeHtml(t('popup.pipeWaterDepth'))}: <b>${fmt(info.depth, 2)} m</b> (${escapeHtml(fillPct)}% ${escapeHtml(t('popup.ofDiameter'))})</div>
       `;
     }
 
     const damageSec = $('popup-damage-section');
     if (damageSec) {
       let statusColor = '#4ade80';
-      let statusLabel = 'NORMAL';
-      let flowModeLabel = 'FREE FLOW';
+      let statusLabel = t('popup.pipeNormal');
+      let flowModeLabel = t('popup.modeFree');
       let barPct = Math.min(100, Number(loadPct));
-      let barHeader = 'FLOW LOAD (Q/Qfull)';
+      let barHeader = t('popup.flowLoad');
       let barValueText = `${escapeHtml(loadPct)}%`;
 
       if (pipeStatus === 'FLOW_SURCHARGED') {
         statusColor = '#ef4444';
-        statusLabel = 'FLOW SURCHARGED (RED)';
-        flowModeLabel = 'OVER CAPACITY';
+        statusLabel = t('popup.pipeSurcharged');
+        flowModeLabel = t('popup.modeOver');
       } else if (pipeStatus === 'FULL_BACKWATER') {
         statusColor = '#e11d48';
-        statusLabel = 'FULL BACKWATER (CRIMSON)';
-        flowModeLabel = 'SURCHARGE RISK';
+        statusLabel = t('popup.pipeBackwater');
+        flowModeLabel = t('popup.modeRisk');
         barPct = Math.min(100, Number(fillPct));
-        barHeader = 'CROSS-SECTION FILL';
+        barHeader = t('popup.crossSectionFill');
         barValueText = `${escapeHtml(fillPct)}% (Q: ${escapeHtml(loadPct)}%)`;
       } else if (pipeStatus === 'NEAR_FULL') {
         statusColor = '#f59e0b';
-        statusLabel = 'NEAR FULL (AMBER)';
-        flowModeLabel = 'HIGH LOAD';
+        statusLabel = t('popup.pipeNearFull');
+        flowModeLabel = t('popup.modeHigh');
         barPct = Math.min(100, Math.max(Number(loadPct), Number(fillPct)));
       }
 
       damageSec.innerHTML = `
         <div class="popup-bar-head">
-          <span>${barHeader}</span>
+          <span>${escapeHtml(barHeader)}</span>
           <b id="popup-damage-val" style="color:${statusColor};">${barValueText}</b>
         </div>
         <div class="popup-bar-track">
           <div class="popup-bar-fill" style="width:${barPct}%;background:${statusColor};"></div>
         </div>
         <div class="popup-bar-foot">
-          <span>Status: <b style="color:${pipeStatus !== 'NORMAL' ? statusColor : '#e8eef5'};">${statusLabel}</b></span>
-          <span style="font-weight:600;color:${statusColor};">${flowModeLabel}</span>
+          <span>${escapeHtml(t('popup.status'))}: <b style="color:${pipeStatus !== 'NORMAL' ? statusColor : '#e8eef5'};">${escapeHtml(statusLabel)}</b></span>
+          <span style="font-weight:600;color:${statusColor};">${escapeHtml(flowModeLabel)}</span>
         </div>
       `;
     }
@@ -416,18 +421,18 @@ export function renderDrainagePopup(info) {
     const dropDepth = (rimZ - invZ).toFixed(2);
 
     $('popup-meta').innerHTML = `
-      Node Type: <b>${escapeHtml(info.nodeType)}</b><br>
-      Ground Rim (DVR90): <b>+${fmt(rimZ, 2)} m</b><br>
-      Invert Base: <b>+${fmt(invZ, 2)} m</b><br>
-      Shaft Drop: <b>${escapeHtml(dropDepth)} m underground</b>
+      ${escapeHtml(t('popup.nodeType'))}: <b>${escapeHtml(info.nodeType)}</b><br>
+      ${escapeHtml(t('popup.groundRim'))}: <b>+${fmt(rimZ, 2)} m</b><br>
+      ${escapeHtml(t('popup.invertBase'))}: <b>+${fmt(invZ, 2)} m</b><br>
+      ${escapeHtml(t('popup.shaftDrop'))}: <b>${escapeHtml(dropDepth)} ${escapeHtml(t('popup.underground'))}</b>
     `;
 
     const depthWrap = popup.querySelector('.popup-depth');
     if (depthWrap) {
       depthWrap.innerHTML = `
-        <div>Piezometric Head: <b id="popup-depth" style="color:${spilling ? '#fb7185' : '#86efac'};">+${fmt(info.head, 2)} m</b></div>
-        <div class="popup-sub-line" style="color:${spilling ? '#fb7185' : '#9fb3c8'};">Surface Spill: <b>${spilling ? '+' + fmt(info.surcharge, 2) + ' m' : 'Contained'}</b></div>
-        <div class="popup-sub-line">Inflow Capture: <b>${fmt(info.inflow, 3)} m³/s</b></div>
+        <div>${escapeHtml(t('popup.piezoHead'))}: <b id="popup-depth" style="color:${spilling ? '#fb7185' : '#86efac'};">+${fmt(info.head, 2)} m</b></div>
+        <div class="popup-sub-line" style="color:${spilling ? '#fb7185' : '#9fb3c8'};">${escapeHtml(t('popup.surfaceSpill'))}: <b>${spilling ? '+' + fmt(info.surcharge, 2) + ' m' : escapeHtml(t('popup.contained'))}</b></div>
+        <div class="popup-sub-line">${escapeHtml(t('popup.inflowCapture'))}: <b>${fmt(info.inflow, 3)} m³/s</b></div>
       `;
     }
 
@@ -435,11 +440,11 @@ export function renderDrainagePopup(info) {
     if (damageSec) {
       damageSec.innerHTML = `
         <div class="popup-bar-head">
-          <span>SURCHARGE PRESSURE</span>
-          <b style="color:${spilling ? '#fb7185' : '#34d399'};">${spilling ? 'OVERFLOWING (RED)' : 'NORMAL'}</b>
+          <span>${escapeHtml(t('popup.surchargePressure'))}</span>
+          <b style="color:${spilling ? '#fb7185' : '#34d399'};">${escapeHtml(t(spilling ? 'popup.overflowing' : 'popup.pipeNormal'))}</b>
         </div>
         <div class="popup-bar-foot">
-          <span>Rim Status: <b style="color:${spilling ? '#fb7185' : '#34d399'};">${spilling ? 'WATER EXCEEDING RIM' : 'SUBSURFACE HEAD'}</b></span>
+          <span>${escapeHtml(t('popup.rimStatus'))}: <b style="color:${spilling ? '#fb7185' : '#34d399'};">${escapeHtml(t(spilling ? 'popup.rimExceeding' : 'popup.rimSubsurface'))}</b></span>
         </div>
       `;
     }
@@ -459,26 +464,26 @@ export function renderBuildingPopup(info) {
 
   const eyebrowEl = popup.querySelector('.popup-eyebrow');
   if (eyebrowEl) {
-    eyebrowEl.textContent = 'STRUCTURE DETAILS';
+    eyebrowEl.textContent = t('popup.bldgTitle');
     eyebrowEl.style.color = '#38bdf8';
   }
 
   const roofLine = info.roof_type
-    ? `<br>Roof Form: <b>${escapeHtml(info.roof_type)}</b>${info.height_source ? ` (${escapeHtml(info.height_source)})` : ''}`
+    ? `<br>${escapeHtml(t('popup.roofForm'))}: <b>${escapeHtml(info.roof_type)}</b>${info.height_source ? ` (${escapeHtml(info.height_source)})` : ''}`
     : '';
   $('popup-id').textContent = info.id;
   $('popup-meta').innerHTML = `
-    Usage: <b>${escapeHtml(info.usage)}</b><br>
-    Height: <b>${fmt(info.height, 1)} m</b>${roofLine}<br>
-    Base Elevation: <b>${fmt(info.base, 2)} m</b><br>
-    Grid Cell: <b>${escapeHtml(info.cell_id || 'Unassigned')}</b>
+    ${escapeHtml(t('popup.usage'))}: <b>${escapeHtml(info.usage)}</b><br>
+    ${escapeHtml(t('popup.height'))}: <b>${fmt(info.height, 1)} m</b>${roofLine}<br>
+    ${escapeHtml(t('popup.baseElev'))}: <b>${fmt(info.base, 2)} m</b><br>
+    ${escapeHtml(t('popup.gridCell'))}: <b>${escapeHtml(info.cell_id || t('popup.unassigned'))}</b>
   `;
 
   const depthWrap = popup.querySelector('.popup-depth');
   if (depthWrap) {
     depthWrap.innerHTML = `
-      <div>Cell Water Depth: <b id="popup-depth">0.00 m</b></div>
-      <div id="popup-wse-row" class="popup-sub-line">Water Surface Elev (DVR90): <b id="popup-wse">--</b></div>
+      <div>${escapeHtml(t('popup.cellWaterDepth'))}: <b id="popup-depth">0.00 m</b></div>
+      <div id="popup-wse-row" class="popup-sub-line">${escapeHtml(t('popup.wse'))}: <b id="popup-wse">--</b></div>
     `;
   }
 
@@ -486,15 +491,15 @@ export function renderBuildingPopup(info) {
   if (damageSec) {
     damageSec.innerHTML = `
       <div class="popup-bar-head">
-        <span>STRUCTURAL DAMAGE</span>
+        <span>${escapeHtml(t('popup.structuralDamage'))}</span>
         <b id="popup-damage-val">0.0%</b>
       </div>
       <div class="popup-bar-track">
         <div id="popup-damage-bar" class="popup-bar-fill"></div>
       </div>
       <div class="popup-bar-foot">
-        <span>Submerged: <b id="popup-submerged-depth">0.00 m</b></span>
-        <span id="popup-risk-level">SAFE</span>
+        <span>${escapeHtml(t('popup.submerged'))}: <b id="popup-submerged-depth">0.00 m</b></span>
+        <span id="popup-risk-level">${escapeHtml(t('popup.riskSafe'))}</span>
       </div>
     `;
   }
@@ -502,7 +507,7 @@ export function renderBuildingPopup(info) {
   popup.hidden = false;
 }
 
-export function bindEventListeners({ onStepChange, onVerticalScaleChange }) {
+export function bindEventListeners({ onStepChange, onVerticalScaleChange, onLanguageChange }) {
   // Navigation
   $('zoom-in')?.addEventListener('click', () => zoomIn(50));
   $('zoom-out')?.addEventListener('click', () => zoomOut(50));
@@ -538,13 +543,30 @@ export function bindEventListeners({ onStepChange, onVerticalScaleChange }) {
     onStepChange(parseInt(e.target.value, 10));
   });
 
+  // Language Toggle (EN / VI)
+  $('lang-toggle')?.addEventListener('click', () => {
+    const nextLang = toggleLang();
+    const legendBody = $('map-legend-body');
+    const legendBtn = $('legend-toggle');
+    if (legendBody && legendBtn) {
+      legendBtn.textContent = t(legendBody.hidden ? 'legend.expand' : 'legend.collapse');
+    }
+    const playLabel = $('play-label');
+    if (playLabel) {
+      playLabel.textContent = t(appState.isPlaying ? 'sidebar.pause' : 'sidebar.play');
+    }
+    if (typeof onLanguageChange === 'function') {
+      onLanguageChange(nextLang);
+    }
+  });
+
   // Legend collapse/expand
   $('legend-toggle')?.addEventListener('click', () => {
     const body = $('map-legend-body');
     const btn = $('legend-toggle');
     if (!body || !btn) return;
     body.hidden = !body.hidden;
-    btn.textContent = body.hidden ? 'Expand' : 'Collapse';
+    btn.textContent = t(body.hidden ? 'legend.expand' : 'legend.collapse');
   });
 
   // Layer Visibility
@@ -602,11 +624,11 @@ export function bindEventListeners({ onStepChange, onVerticalScaleChange }) {
     if (isPlaying) {
       playBtn?.classList.add('playing');
       if (playIcon) playIcon.textContent = '❚❚';
-      if (playLabel) playLabel.textContent = 'Pause';
+      if (playLabel) playLabel.textContent = t('sidebar.pause');
     } else {
       playBtn?.classList.remove('playing');
       if (playIcon) playIcon.textContent = '▶';
-      if (playLabel) playLabel.textContent = 'Play Simulation';
+      if (playLabel) playLabel.textContent = t('sidebar.play');
     }
   });
 

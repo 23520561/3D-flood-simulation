@@ -114,6 +114,7 @@ const {
   waterEntities,
 } = await import('../modules/water.js');
 const { getBuildingDamageColor, loadCesium3DTiles } = await import('../modules/tileset.js');
+const { getLang, setLang, toggleLang, t } = await import('../modules/i18n.js');
 
 test('utils: escapeHtml escapes all dangerous HTML characters', () => {
   const dirty = `<script>alert("xss" & '1')</script>`;
@@ -435,4 +436,13 @@ test('terrain & slope TIN: extractTinContourSegments and buildTinSlopeBuckets op
   assert.ok(Math.abs(slopeRes.stats.meanDeg - expectedDeg) < 1e-6);
   const allPos = slopeRes.buckets.flatMap((b) => b.positions);
   assert.ok(allPos.some((z) => Math.abs(z - (24.0 + 0.02) * 2) < 1e-6));
+});
+
+test('i18n: switches between en and vi with interpolation and fallback', () => {
+  assert.equal(getLang(), 'en');
+  assert.equal(t('sidebar.stepCount', { cur: '01', total: '25' }), 'Step 01 / 25');
+  assert.equal(setLang('vi'), 'vi');
+  assert.equal(t('sidebar.stepCount', { cur: '01', total: '25' }), 'Bước 01 / 25');
+  assert.equal(toggleLang(), 'en');
+  assert.equal(setLang('fr'), 'en');
 });
