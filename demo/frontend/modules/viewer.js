@@ -18,10 +18,12 @@ export function initCesiumViewer(containerId = 'cesiumContainer') {
     sceneModePicker: false,
     fullscreenButton: false,
     vrButton: false,
-    imageryProvider: new Cesium.UrlTemplateImageryProvider({
-      url: 'https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png',
-      credit: 'CartoDB Dark Matter',
-    }),
+    baseLayer: new Cesium.ImageryLayer(
+      new Cesium.UrlTemplateImageryProvider({
+        url: 'https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png',
+        credit: 'CartoDB Dark Matter',
+      })
+    ),
   });
 
   const scene = viewer.scene;
