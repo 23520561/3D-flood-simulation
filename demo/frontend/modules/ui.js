@@ -96,7 +96,7 @@ export function updateTimelineUI(stepIndex, timesteps) {
   const timeline = $('timeline');
   if (timeline) timeline.value = stepIndex;
 
-  const totalSteps = timesteps?.length ? timesteps.length - 1 : 24;
+  const totalSteps = Array.isArray(timesteps) ? Math.max(0, timesteps.length - 1) : 24;
   $('step-count').textContent = t('sidebar.stepCount', {
     cur: String(stepIndex + 1).padStart(2, '0'),
     total: String(totalSteps + 1).padStart(2, '0'),
@@ -177,7 +177,9 @@ export function updateMetricsUI({
   if (pipeBreakdownEl) {
     const fCnt = flowSurchargedPipes || 0;
     const bCnt = backwaterFullPipes || 0;
-    pipeBreakdownEl.textContent = (fCnt > 0 || bCnt > 0) ? ` · Q:${fCnt} / Full:${bCnt}` : '';
+    pipeBreakdownEl.textContent = (fCnt > 0 || bCnt > 0)
+      ? t('metrics.pipeBreakdown', { flow: fCnt, backwater: bCnt })
+      : '';
   }
 
   const surchargedNodesEl = $('surcharged-nodes');
@@ -416,8 +418,8 @@ export function renderDrainagePopup(info) {
     }
   } else {
     const spilling = info.isSurcharged || info.surcharge > 0;
-    const rimZ = info.z_rim || info.elevation || 0;
-    const invZ = info.z_invert || (rimZ - 2.5);
+    const rimZ = info.z_rim ?? info.elevation ?? 0;
+    const invZ = info.z_invert ?? (rimZ - 2.5);
     const dropDepth = (rimZ - invZ).toFixed(2);
 
     $('popup-meta').innerHTML = `
@@ -471,9 +473,12 @@ export function renderBuildingPopup(info) {
   const roofLine = info.roof_type
     ? `<br>${escapeHtml(t('popup.roofForm'))}: <b>${escapeHtml(info.roof_type)}</b>${info.height_source ? ` (${escapeHtml(info.height_source)})` : ''}`
     : '';
+  const usageKey = info.usageRaw ? `usage.${String(info.usageRaw).toUpperCase()}` : null;
+  const translatedUsage = usageKey ? t(usageKey) : null;
+  const usageLabel = (translatedUsage && translatedUsage !== usageKey) ? translatedUsage : (info.usage || info.usageRaw || '');
   $('popup-id').textContent = info.id;
   $('popup-meta').innerHTML = `
-    ${escapeHtml(t('popup.usage'))}: <b>${escapeHtml(info.usage)}</b><br>
+    ${escapeHtml(t('popup.usage'))}: <b>${escapeHtml(usageLabel)}</b><br>
     ${escapeHtml(t('popup.height'))}: <b>${fmt(info.height, 1)} m</b>${roofLine}<br>
     ${escapeHtml(t('popup.baseElev'))}: <b>${fmt(info.base, 2)} m</b><br>
     ${escapeHtml(t('popup.gridCell'))}: <b>${escapeHtml(info.cell_id || t('popup.unassigned'))}</b>
@@ -575,7 +580,7 @@ export function bindEventListeners({ onStepChange, onVerticalScaleChange, onLang
       const layer = el.dataset.layer;
       if (layer === 'buildings') {
         setTilesetVisibility(el.checked);
-        if (!el.checked) clearSelection();
+        if (!el.checked && appState.selectedBuildingInfo) clearSelection();
       } else if (layer === 'water') {
         setWaterVisibility(el.checked);
         if (!el.checked && appState.selectedWaterCellInfo) clearSelection();

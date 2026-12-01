@@ -7,10 +7,10 @@ import { API_BASE_URL, THEME } from './modules/config.js';
 import { $, qs, fmt, jsonRequest } from './modules/utils.js';
 import { appState } from './modules/state.js';
 import { initCesiumViewer } from './modules/viewer.js';
-import { loadCesium3DTiles, applyBuildingDamageStyle, setTilesetVerticalScale } from './modules/tileset.js';
+import { loadCesium3DTiles, applyBuildingDamageStyle, setTilesetVerticalScale, syncTilesPill } from './modules/tileset.js';
 import { buildWaterGrid, applyWaterState, setWaterVerticalScale } from './modules/water.js';
 import { buildSolidTerrain, setTerrainVerticalScale } from './modules/terrain.js';
-import { buildSlopeLayer, setSlopeVerticalScale } from './modules/slope.js';
+import { buildSlopeLayer, setSlopeVerticalScale, refreshSlopeLegendLanguage } from './modules/slope.js';
 import { buildDrainageNetwork, applyPipeFlowState, applyNodeFlowState, setDrainageVerticalScale, getPipeLiveState, getNodeLiveState } from './modules/drainage.js';
 import { setupBuildingPicking, setPickingVerticalScale } from './modules/picking.js';
 import { stopPlayback } from './modules/timeline.js';
@@ -59,7 +59,7 @@ function applyVerticalExaggeration(scale = DEFAULT_VERTICAL_SCALE) {
  */
 async function setStep(stepIndex) {
   if (!appState.currentScenario) return;
-  const maxStep = appState.currentTimesteps?.length ? (appState.currentTimesteps.length - 1) : 24;
+  const maxStep = Array.isArray(appState.currentTimesteps) ? Math.max(0, appState.currentTimesteps.length - 1) : 24;
   const boundedStep = Math.max(0, Math.min(stepIndex, maxStep));
   appState.setStepIndex(boundedStep);
 
@@ -199,6 +199,10 @@ async function setStep(stepIndex) {
  */
 async function switchScenario(sc) {
   stopPlayback();
+  if (stepAbortController) {
+    stepAbortController.abort();
+  }
+  stepRequestSeq += 1;
   if (scenarioAbortController) {
     scenarioAbortController.abort();
   }
@@ -265,6 +269,8 @@ function syncDynamicLanguageUI() {
   if (lastMetricsPayload) {
     updateMetricsUI(lastMetricsPayload);
   }
+  syncTilesPill();
+  refreshSlopeLegendLanguage();
   if (appState.selectedBuildingInfo) {
     const info = appState.selectedBuildingInfo;
     renderBuildingPopup(info);

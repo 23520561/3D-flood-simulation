@@ -571,6 +571,8 @@ function finalizeTerrainPrimitive(viewer, elevBuckets, skirtBucket, initialVisib
     );
   }
 
+  if (!instances.length) return;
+
   terrainPrimitive = new Cesium.Primitive({
     geometryInstances: instances,
     appearance: new Cesium.PerInstanceColorAppearance({

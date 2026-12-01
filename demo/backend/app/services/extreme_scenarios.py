@@ -211,7 +211,11 @@ def _load_baseline() -> dict[str, Any]:
     with _baseline_lock:
         if _baseline_cache is not None:
             return _baseline_cache
+        _baseline_cache = _load_baseline_unlocked()
+        return _baseline_cache
 
+
+def _load_baseline_unlocked() -> dict[str, Any]:
     if not configured():
         return {
             "grid": {},
@@ -423,7 +427,7 @@ def _load_baseline() -> dict[str, Any]:
             for r in cur.fetchall():
                 base_losses[str(r["structure_id"])] = [float(x or 0.0) for x in (r["submerged_depths"] or [])]
 
-        baseline = {
+        return {
             "grid": grid,
             "core_cells": core_cells,
             "expanded_cells": expanded_cells,
@@ -432,10 +436,6 @@ def _load_baseline() -> dict[str, Any]:
             "hydro_factor": hydro_factor,
             "scenario_peak_steps": scenario_peak_steps,
         }
-
-    with _baseline_lock:
-        _baseline_cache = baseline
-    return baseline
 
 
 def get_expanded_cells_for_scene(
@@ -550,7 +550,8 @@ def get_extreme_building_damage_state(
     water = get_extreme_water_state(scenario_id, step)
     cell_water = {c["cell_id"]: (c["depth"], c["water_surface_z"]) for c in water["cells"]}
     req_set = set(requested_structure_ids) if requested_structure_ids is not None else None
-    idx = max(0, int(step) - 1)
+    hydro_arr = baseline["hydro_factor"]
+    idx = max(0, min(int(step) - 1, len(hydro_arr) - 1)) if hydro_arr else 0
 
     structures: list[dict[str, Any]] = []
     for b in baseline["buildings"]:

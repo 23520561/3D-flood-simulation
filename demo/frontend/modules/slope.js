@@ -5,6 +5,7 @@
  */
 import { localToWgs84 } from './utils.js';
 import { expandTerrainCells } from './terrain.js';
+import { t } from './i18n.js';
 
 let slopePrimitive = null;
 let slopeStats = null;
@@ -173,7 +174,17 @@ function updateSlopeLegend(visible) {
     maxEl.textContent = `≥ ${slopeStats.scaleMaxDeg.toFixed(1)}° (${slopeStats.maxPct.toFixed(1)}%)`;
   }
   if (meanEl) {
-    meanEl.textContent = `Avg ${slopeStats.meanDeg.toFixed(2)}° · Peak ${slopeStats.maxDeg.toFixed(2)}°`;
+    meanEl.textContent = t('slope.summary', {
+      mean: slopeStats.meanDeg.toFixed(2),
+      max: slopeStats.maxDeg.toFixed(2),
+    });
+  }
+}
+
+export function refreshSlopeLegendLanguage() {
+  const legend = document.getElementById('slope-legend');
+  if (legend && !legend.hidden) {
+    updateSlopeLegend(true);
   }
 }
 

@@ -619,11 +619,12 @@ def _resolve_step_meta(cur, scenario_id: str, step: int) -> tuple[int, int, int]
         agg = cur.fetchone()
         if agg and agg["min_step"] is not None:
             min_step = int(agg["min_step"])
-            arr_idx = max(1, (step - min_step) + 1)
+            lookup_step = max(min_step, int(step))
+            arr_idx = max(1, (lookup_step - min_step) + 1)
             cur.execute(
                 "SELECT timestep_id, sim_time FROM sim_timestep "
                 "WHERE scenario_id=%s AND step_number=%s LIMIT 1",
-                (scenario_id, step),
+                (scenario_id, lookup_step),
             )
             rec = cur.fetchone()
             if rec:
@@ -715,7 +716,7 @@ def read_water_state(
             if requested_cell_ids is not None:
                 query += "AND cs.cell_id::text = ANY(%s) "
                 params.append(requested_cell_ids)
-            query += "AND cs.depths[%s] > 0.001 LIMIT 10000"
+            query += "AND cs.depths[%s] > 0.001 ORDER BY cs.cell_id ASC LIMIT 25000"
             params.append(arr_idx)
 
             cur.execute(query, tuple(params))
@@ -1088,13 +1089,16 @@ def read_structural_loss_state(
                     sub_c = round(min(4.0, max(0.0, wse - base_elev), cell_d + 0.30), 3)
                     if sub_c <= 0.005:
                         continue
+                    usage_cat = r["usage_category"]
+                    vuln_mult = 1.5 if usage_cat == "HOSPITAL" else (1.2 if usage_cat == "COMMERCIAL" else 1.0)
+                    dmg_idx = round(min(1.0, compute_damage_index(sub_c) * vuln_mult), 3)
                     prev = by_structure.get(sid)
                     if prev is None or sub_c > prev["submerged_depth"]:
                         by_structure[sid] = {
                             "structure_id": sid,
-                            "usage_category": r["usage_category"],
+                            "usage_category": usage_cat,
                             "submerged_depth": sub_c,
-                            "damage_index": compute_damage_index(sub_c),
+                            "damage_index": dmg_idx,
                             "base_elevation": round(base_elev, 2),
                             "water_surface_z": round(wse, 2),
                             "cell_id": r["cell_id"],
@@ -1103,7 +1107,7 @@ def read_structural_loss_state(
             structures = list(by_structure.values())
 
             submerged = [s for s in structures if s["submerged_depth"] > 0.0]
-            avg_damage = sum(s["damage_index"] for s in structures) / max(1, len(structures))
+            avg_damage = sum(s["damage_index"] for s in submerged) / max(1, len(submerged))
             max_depth = max((s["submerged_depth"] for s in structures), default=0.0)
             critical_count = sum(
                 1 for s in submerged
@@ -1264,7 +1268,7 @@ def read_node_flow_state(
         if requested_node_ids is not None:
             query += "AND sns.node_id = ANY(%s) "
             params.append(requested_node_ids)
-        query += "LIMIT 5000"
+        query += "ORDER BY sns.node_id ASC LIMIT 5000"
 
         cur.execute(query, tuple(params))
         nodes = [
@@ -1322,6 +1326,45 @@ def _empty_building_3d_metrics(
     }
 
 
+def _polyhedral_surface_metrics(
+    faces_geojson: list[dict[str, Any]] | None,
+) -> tuple[float | None, float | None]:
+    """Computes exact 3D surface area (Newell) and signed solid volume (Gauss Divergence)."""
+    if not faces_geojson:
+        return None, None
+    ox = oy = oz = None
+    for face in faces_geojson:
+        coords = face.get("coordinates") if isinstance(face, dict) else None
+        if coords and coords[0]:
+            ox, oy, oz = coords[0][0][0], coords[0][0][1], coords[0][0][2]
+            break
+    if ox is None:
+        return None, None
+
+    total_area = 0.0
+    vol6 = 0.0
+    for face in faces_geojson:
+        coords = face.get("coordinates") if isinstance(face, dict) else None
+        if not coords:
+            continue
+        for r_idx, ring in enumerate(coords):
+            n = len(ring) - 1
+            if n < 3:
+                continue
+            cx = cy = cz = 0.0
+            p0x, p0y, p0z = ring[0][0] - ox, ring[0][1] - oy, ring[0][2] - oz
+            for i in range(n):
+                ax, ay, az = ring[i][0] - ox, ring[i][1] - oy, ring[i][2] - oz
+                bx, by, bz = ring[i + 1][0] - ox, ring[i + 1][1] - oy, ring[i + 1][2] - oz
+                cx += ay * bz - az * by
+                cy += az * bx - ax * bz
+                cz += ax * by - ay * bx
+            face_area = 0.5 * math.sqrt(cx * cx + cy * cy + cz * cz)
+            total_area += face_area if r_idx == 0 else -face_area
+            vol6 += p0x * cx + p0y * cy + p0z * cz
+    return round(total_area, 2), round(vol6 / 6.0, 2)
+
+
 def read_building_3d_metrics(
     bbox: tuple[float, float, float, float] | None = None,
     limit: int = 50,
@@ -1376,51 +1419,79 @@ def read_building_3d_metrics(
                 f"SELECT structure_id, cell_id::text, usage_category, base_elevation, height, "
                 f"       {', '.join(opt_cols)}, "
                 f"       footprint_area_m2, surface_area_3d_m2, solid_volume_m3, "
-                f"       is_closed_solid, has_valid_outward_orientation "
+                f"       is_closed_solid, has_valid_outward_orientation, "
+                f"       NULL::json AS faces_geojson "
                 f"FROM mv_building_3d_metrics {where_clause}"
                 f"ORDER BY structure_id ASC LIMIT %s OFFSET %s"
             )
         else:
-            opt_v_cols = [
-                (f"v.{c}" if c in rel_cols else f"NULL AS {c}")
-                for c in ("eave_height", "ridge_height", "roof_type", "height_source", "lod1_volume_m3")
+            cur.execute("SET LOCAL statement_timeout = 15000")
+            cur.execute(
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_schema='public' AND table_name='urban_structure'"
+            )
+            us_cols = {r["column_name"] for r in cur.fetchall()}
+            opt_us_cols = [
+                (f"t.{c}" if c in us_cols else f"NULL AS {c}")
+                for c in ("eave_height", "ridge_height", "roof_type", "height_source")
             ]
+            fp_expr = (
+                "COALESCE(ST_Area(ST_Force2D(t.geom_lod0)), ST_Area(ST_Force2D(t.geom)))"
+                if "geom_lod0" in us_cols
+                else "ST_Area(ST_Force2D(t.geom))"
+            )
             query = (
                 f"WITH target AS MATERIALIZED ("
-                f"    SELECT structure_id FROM urban_structure "
+                f"    SELECT * FROM urban_structure "
                 f"    {where_clause}"
                 f"    ORDER BY structure_id ASC LIMIT %s OFFSET %s"
                 f") "
-                f"SELECT v.structure_id, v.cell_id::text, v.usage_category, v.base_elevation, v.height, "
-                f"       {', '.join(opt_v_cols)}, "
-                f"       v.footprint_area_m2, v.surface_area_3d_m2, v.solid_volume_m3, "
-                f"       v.is_closed_solid, v.has_valid_outward_orientation "
+                f"SELECT t.structure_id, t.cell_id::text, t.usage_category, t.base_elevation, t.height, "
+                f"       {', '.join(opt_us_cols)}, "
+                f"       ROUND({fp_expr}::numeric, 2) AS footprint_area_m2, "
+                f"       NULL::numeric AS surface_area_3d_m2, "
+                f"       ROUND((({fp_expr}) * t.height)::numeric, 2) AS lod1_volume_m3, "
+                f"       NULL::numeric AS solid_volume_m3, "
+                f"       ST_IsClosed(t.geom) AS is_closed_solid, "
+                f"       NULL::boolean AS has_valid_outward_orientation, "
+                f"       (SELECT json_agg(ST_AsGeoJSON(d.geom)::json) FROM ST_Dump(t.geom) d) AS faces_geojson "
                 f"FROM target t "
-                f"JOIN v_building_3d_metrics v ON v.structure_id = t.structure_id "
-                f"ORDER BY v.structure_id ASC"
+                f"ORDER BY t.structure_id ASC"
             )
 
         cur.execute(query, tuple(params))
-        buildings = [
-            {
-                "structure_id": r["structure_id"],
-                "cell_id": r["cell_id"],
-                "usage_category": r["usage_category"],
-                "base_elevation": float(r["base_elevation"]),
-                "height": float(r["height"]),
-                "eave_height": float(r["eave_height"]) if r["eave_height"] is not None else None,
-                "ridge_height": float(r["ridge_height"]) if r["ridge_height"] is not None else None,
-                "roof_type": r["roof_type"],
-                "height_source": r["height_source"],
-                "footprint_area_m2": float(r["footprint_area_m2"] or 0.0),
-                "surface_area_3d_m2": float(r["surface_area_3d_m2"]) if r["surface_area_3d_m2"] is not None else None,
-                "lod1_volume_m3": float(r["lod1_volume_m3"]) if r["lod1_volume_m3"] is not None else None,
-                "solid_volume_m3": float(r["solid_volume_m3"]) if r["solid_volume_m3"] is not None else None,
-                "is_closed_solid": bool(r["is_closed_solid"]),
-                "has_valid_outward_orientation": bool(r["has_valid_outward_orientation"]),
-            }
-            for r in cur.fetchall()
-        ]
+        buildings = []
+        for r in cur.fetchall():
+            is_closed = bool(r["is_closed_solid"])
+            if has_mv:
+                surface_area_3d = float(r["surface_area_3d_m2"]) if r["surface_area_3d_m2"] is not None else None
+                solid_volume = float(r["solid_volume_m3"]) if r["solid_volume_m3"] is not None else None
+                has_valid_outward = bool(r["has_valid_outward_orientation"])
+            else:
+                area_3d, signed_vol = _polyhedral_surface_metrics(r.get("faces_geojson"))
+                surface_area_3d = area_3d
+                solid_volume = signed_vol if (is_closed and signed_vol is not None) else None
+                has_valid_outward = bool(is_closed and signed_vol is not None and signed_vol > 0)
+
+            buildings.append(
+                {
+                    "structure_id": r["structure_id"],
+                    "cell_id": r["cell_id"],
+                    "usage_category": r["usage_category"],
+                    "base_elevation": float(r["base_elevation"]),
+                    "height": float(r["height"]),
+                    "eave_height": float(r["eave_height"]) if r["eave_height"] is not None else None,
+                    "ridge_height": float(r["ridge_height"]) if r["ridge_height"] is not None else None,
+                    "roof_type": r["roof_type"],
+                    "height_source": r["height_source"],
+                    "footprint_area_m2": float(r["footprint_area_m2"] or 0.0),
+                    "surface_area_3d_m2": surface_area_3d,
+                    "lod1_volume_m3": float(r["lod1_volume_m3"]) if r["lod1_volume_m3"] is not None else None,
+                    "solid_volume_m3": solid_volume,
+                    "is_closed_solid": is_closed,
+                    "has_valid_outward_orientation": has_valid_outward,
+                }
+            )
         return {
             "source": "postgis" if buildings else "no-data",
             "buildings": buildings,
@@ -1699,7 +1770,7 @@ def read_flood_buffer_exposure(
             f"WHERE scs.scenario_id = %s AND scs.max_depth >= %s "
             f"{bbox_clause}"
             f"GROUP BY us.structure_id, us.cell_id, us.usage_category, us.base_elevation "
-            f"ORDER BY max_submerged_depth_m DESC, nearest_flood_distance_m ASC "
+            f"ORDER BY max_submerged_depth_m DESC, nearest_flood_distance_m ASC, us.structure_id ASC "
             f"LIMIT 2000"
         )
         cur.execute(query, tuple(params))

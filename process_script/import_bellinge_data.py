@@ -835,6 +835,7 @@ def generate_sql():
             if nid not in coords:
                 continue
             x, y = coords[nid]
+            z_inv = float(st["elev"])
             z_rim = z_inv + st["max_depth"]
             node_z_inv[nid] = z_inv
             writer.add_row(

@@ -81,8 +81,22 @@ class SimulationService:
         ]
         return {"scenarios": demo_list}
 
+    def _ensure_known_scenario(self, scenario_id: str) -> None:
+        if scenario_id == "NO_SCENARIO":
+            return
+        if scenario_id.startswith("DEMO_"):
+            valid_demo = {s["id"] for s in demo_repo.SCENARIOS}
+            if scenario_id not in valid_demo:
+                raise HTTPException(status_code=404, detail=f"Unknown demo scenario '{scenario_id}'")
+            return
+        if configured():
+            known_ids = {s.get("id") for s in self.list_scenarios().get("scenarios", [])}
+            if known_ids and scenario_id not in known_ids:
+                raise HTTPException(status_code=404, detail=f"Scenario '{scenario_id}' not found")
+
     def get_timesteps(self, scenario_id: str) -> dict[str, Any]:
         """Returns available timesteps for a given scenario."""
+        self._ensure_known_scenario(scenario_id)
         if scenario_id.startswith("DEMO_"):
             return {
                 "scenario_id": scenario_id,
@@ -102,6 +116,7 @@ class SimulationService:
 
     def get_water_state(self, scenario_id: str, step: int = 0, bbox: BBox | None = None) -> dict[str, Any]:
         """Calculates or reads water depth and flood velocity for a timestep and viewport."""
+        self._ensure_known_scenario(scenario_id)
         if scenario_id.startswith("DEMO_"):
             valid_scenarios = {s["id"] for s in demo_repo.SCENARIOS}
             if scenario_id not in valid_scenarios:
@@ -135,8 +150,8 @@ class SimulationService:
             if self._should_use_extreme_fallback(scenario_id):
                 selected_cell_ids: list[str] | None = None
                 if bbox is not None:
-                    real_scene, _ = self.scene_service._try_real_scene(bbox)
-                    selected_cell_ids = [c["id"] for c in real_scene["cells"]] if real_scene else []
+                    real_scene = self.scene_service.get_scene(bbox)
+                    selected_cell_ids = [c["id"] for c in real_scene.get("cells", [])] if real_scene else []
                 return extreme_scenarios.get_extreme_water_state(scenario_id, step, selected_cell_ids)
             return postgis_repo.read_water_state(scenario_id, step, bbox=bb_tuple)
         except HTTPException:
@@ -147,6 +162,7 @@ class SimulationService:
 
     def get_pipe_flow_state(self, scenario_id: str, step: int = 0, bbox: BBox | None = None) -> dict[str, Any]:
         """Reads pipe flow rates and capacity ratios for the specified scenario timestep."""
+        self._ensure_known_scenario(scenario_id)
         if scenario_id.startswith("DEMO_") or scenario_id == "NO_SCENARIO":
             return {
                 "scenario_id": scenario_id,
@@ -183,6 +199,7 @@ class SimulationService:
 
     def get_building_damage_state(self, scenario_id: str, step: int = 0, bbox: BBox | None = None) -> dict[str, Any]:
         """Reads building submersion depth and damage index for the specified scenario timestep."""
+        self._ensure_known_scenario(scenario_id)
         if scenario_id.startswith("DEMO_") or scenario_id == "NO_SCENARIO":
             return {
                 "scenario_id": scenario_id,
@@ -218,6 +235,7 @@ class SimulationService:
 
     def get_node_flow_state(self, scenario_id: str, step: int = 0, bbox: BBox | None = None) -> dict[str, Any]:
         """Reads drainage node / manhole head, surcharge and inflow for the specified scenario timestep."""
+        self._ensure_known_scenario(scenario_id)
         if scenario_id.startswith("DEMO_") or scenario_id == "NO_SCENARIO":
             return {
                 "scenario_id": scenario_id,

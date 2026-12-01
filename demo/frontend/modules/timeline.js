@@ -41,7 +41,7 @@ export function startPlayback(onStepTick, baseIntervalMs = 750, state = appState
       if (!state.isPlaying || gen !== playGeneration) return;
 
       let nextStep = state.currentStepIndex + 1;
-      const maxStep = state.currentTimesteps?.length ? state.currentTimesteps.length - 1 : 24;
+      const maxStep = Array.isArray(state.currentTimesteps) ? Math.max(0, state.currentTimesteps.length - 1) : 24;
       if (nextStep > maxStep) {
         nextStep = 0;
       }

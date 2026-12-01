@@ -45,7 +45,7 @@ def _load_dem_tile(tx_i: int, ty_i: int) -> np.ndarray | None:
         try:
             arr = np.asarray(Image.open(tif_path), dtype=np.float32).copy()
             # Inpaint DHYM-rain -0.15 culvert/void sentinels and NoData from nearest valid terrain neighbor
-            invalid = (~np.isfinite(arr)) | (arr <= 1.0)
+            invalid = (~np.isfinite(arr)) | (arr <= -0.10)
             if np.any(invalid) and not np.all(invalid):
                 _, nearest_idx = distance_transform_edt(invalid, return_distances=True, return_indices=True)
                 arr[invalid] = arr[nearest_idx[0][invalid], nearest_idx[1][invalid]]

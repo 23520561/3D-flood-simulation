@@ -280,9 +280,9 @@ def load_dem_and_buildings(coords: dict[str, tuple[float, float]]):
     conn = sqlite3.connect(str(BUILDINGS_GPKG))
     cur = conn.cursor()
     cur.execute(
-        "SELECT fid, geom, amenity, building FROM map__multipolygons WHERE building IS NOT NULL;"
+        "SELECT fid, geom, amenity, building, shop, office FROM map__multipolygons WHERE building IS NOT NULL;"
     )
-    for fid, blob, amenity, building in cur.fetchall():
+    for fid, blob, amenity, building, shop, office in cur.fetchall():
         flags = blob[3]
         if ((flags >> 1) & 0x07) not in (1, 2, 3, 4):
             continue
@@ -296,7 +296,7 @@ def load_dem_and_buildings(coords: dict[str, tuple[float, float]]):
             usage = "HOSPITAL"
         elif am_s in ("school", "university", "kindergarten", "police", "fire_station", "townhall"):
             usage = "PUBLIC"
-        elif b_s in ("commercial", "retail", "office", "supermarket", "bank"):
+        elif shop or office or b_s in ("commercial", "retail", "office", "supermarket", "bank"):
             usage = "COMMERCIAL"
         elif b_s in ("industrial", "warehouse", "manufacture"):
             usage = "INDUSTRIAL"

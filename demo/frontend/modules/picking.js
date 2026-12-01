@@ -94,6 +94,7 @@ export function selectBuilding(feature) {
 
   const info = {
     id: bldgId,
+    usageRaw,
     usage: usageVi,
     height: Number(height),
     base: Number(base),
@@ -217,15 +218,18 @@ export function setupBuildingPicking(viewer) {
     }
 
     // Raycast onto terrain/water surface at local datum elevation to inspect point flood depth
-    const cartesian = pickTerrainOrWaterPosition(viewer, movement.position);
-    if (cartesian) {
-      const cartographic = Cesium.Cartographic.fromCartesian(cartesian);
-      const lon = Cesium.Math.toDegrees(cartographic.longitude);
-      const lat = Cesium.Math.toDegrees(cartographic.latitude);
-      const cellHit = findCellDepthAtWgs84(lon, lat);
-      if (cellHit && cellHit.depth > 0.005) {
-        appState.setSelectedWaterCell(cellHit);
-        return;
+    const waterVisible = document.querySelector('input[data-layer="water"]')?.checked !== false;
+    if (waterVisible) {
+      const cartesian = pickTerrainOrWaterPosition(viewer, movement.position);
+      if (cartesian) {
+        const cartographic = Cesium.Cartographic.fromCartesian(cartesian);
+        const lon = Cesium.Math.toDegrees(cartographic.longitude);
+        const lat = Cesium.Math.toDegrees(cartographic.latitude);
+        const cellHit = findCellDepthAtWgs84(lon, lat);
+        if (cellHit && cellHit.depth > 0.005) {
+          appState.setSelectedWaterCell(cellHit);
+          return;
+        }
       }
     }
 

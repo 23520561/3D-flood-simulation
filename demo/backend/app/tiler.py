@@ -862,7 +862,7 @@ def _make_bounding_box_z_up(items: list[dict[str, Any]]) -> list[float]:
     min_y = min(b["z"] for b in items)
     max_y = max(b["z"] + b["depth"] for b in items)
     min_z = min(b.get("base", 0) for b in items)
-    max_z = max(b.get("base", 0) + b["height"] for b in items)
+    max_z = max(b.get("base", 0) + max(b.get("ridge_height") or b["height"], b["height"]) for b in items)
 
     corners = [
         _local_to_root_enu(px, py, pz)

@@ -2,6 +2,7 @@
  * OGC 3D Tiles Streaming & Lifecycle
  */
 import { $ } from './utils.js';
+import { t } from './i18n.js';
 
 let tileset = null;
 let viewerRef = null;
@@ -26,14 +27,14 @@ function classifyTileLod(tile) {
   return null;
 }
 
-function syncTilesPill() {
+export function syncTilesPill() {
   const pill = $('tiles-pill');
   if (!pill) return;
   const active = ['LOD0', 'LOD1', 'LOD2'].filter(l => frameLods.has(l));
-  let text = 'OGC 3D TILES · READY';
+  let text = t('topbar.tilesReady');
   if (active.length) {
     const joined = active.join('+');
-    text = `OGC 3D TILES · ${joined}${lodMode !== 'AUTO' ? ' (LOCK)' : ''}`;
+    text = `OGC 3D TILES · ${joined}${lodMode !== 'AUTO' ? t('topbar.tilesLock') : ''}`;
   }
   if (text !== lastLodText) {
     lastLodText = text;

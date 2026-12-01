@@ -38,13 +38,14 @@ export const WGS84_A = 6378137.0;
 export const WGS84_E2 = 0.00669437999014;
 export const EARTH_RADIUS = WGS84_A;
 
-// Building usage dictionary (English)
+// Building usage dictionary (Vietnamese fallback)
 export const USAGE_VI = {
-  RESIDENTIAL: 'Residential',
-  COMMERCIAL: 'Commercial / Retail',
-  INDUSTRIAL: 'Industrial / Warehouse',
-  HOSPITAL: 'Hospital / Healthcare',
-  PUBLIC: 'Public Facility',
+  RESIDENTIAL: 'Nhà ở',
+  COMMERCIAL: 'Thương mại / Dịch vụ',
+  INDUSTRIAL: 'Công nghiệp / Kho bãi',
+  HOSPITAL: 'Bệnh viện / Y tế',
+  PUBLIC: 'Công trình công cộng',
+  OTHER: 'Khác',
 };
 
 // UI & 3D styling color tokens
